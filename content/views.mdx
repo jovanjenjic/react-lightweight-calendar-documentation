@@ -7,7 +7,8 @@ import ViewDemo from '../components/demos/ViewDemo';
 
 # Views
 
-Choose a view with the `currentView` prop. It defaults to `MONTH`.
+Choose a view with the `currentView` prop. It defaults to `MONTH`; lowercase names
+such as `"week_time"` work too, and an unknown name falls back to `MONTH`.
 
 ```jsx
 <Calendar currentView="WEEK_TIME" /* ... */ />
@@ -15,61 +16,81 @@ Choose a view with the `currentView` prop. It defaults to `MONTH`.
 
 | View | Layout | Navigation step | `weekStartsOn` | `cellDisplayMode` |
 | --- | --- | --- | --- | --- |
-| [`MONTH`](#month) | Days of the month in weeks | 1 month | ✓ | ✓ |
+| [`MONTH`](#month) | The month in weeks, "+N more" on busy days | 1 month | ✓ | ✓ |
 | [`WEEK`](#week) | One week of day cells | 1 week | ✓ | ✓ |
-| [`WEEK_TIME`](#week_time) | One week with an hour timeline | 1 week | ✓ | |
-| [`DAY`](#day) | One day with an hour timeline | 1 day | | |
-| [`DAY_REVERSE`](#day_reverse) | One day, hours as columns | 1 day | | |
-| [`WEEK_IN_PLACE`](#week_in_place) | One week, items grouped by hour | 1 week | ✓ | ✓ |
-| [`DAY_IN_PLACE`](#day_in_place) | One day, items grouped by hour | 1 day | | ✓ |
+| [`WEEK_TIME`](#week_time) | One week on an hour timeline, with an all-day row | 1 week | ✓ | |
+| [`DAY`](#day) | One day on an hour timeline, with an all-day row | 1 day | | |
+| [`DAY_REVERSE`](#day_reverse) | One day, hours running horizontally | 1 day | | |
+| [`WEEK_IN_PLACE`](#week_in_place) | One week, a cell per hour | 1 week | ✓ | ✓ |
+| [`DAY_IN_PLACE`](#day_in_place) | One day, a cell per hour | 1 day | | ✓ |
 
-Every view supports [color dots](/color-dots), the built-in navigation and
-[custom rendering](/custom-rendering) of items.
+Every view supports [color dots](/color-dots), the built-in toolbar and
+[custom rendering](/custom-rendering).
+
+## Switching views
+
+Pass `onViewChange` and the toolbar shows a view switcher. `views` picks the views it
+offers, in your order; it defaults to all seven.
+
+```jsx
+const [view, setView] = useState('WEEK_TIME');
+
+<Calendar
+  currentView={view}
+  onViewChange={setView}
+  views={['MONTH', 'WEEK_TIME', 'DAY']}
+  /* ... */
+/>;
+```
+
+The names on the buttons come from `labels.views`; see
+[Localization](/localization#labels).
 
 ## MONTH
 
-The whole month in weekly rows. Items that span several days are drawn as one bar
-across those days. Good for an overview of busy periods and important dates.
+The whole month in weekly rows. All-day and multi-day items are bars in lanes that
+never overlap; timed items on a single day are dots with their start time. A day with
+more items than fit shows "+N more", which opens the list of that day.
 
-To stay fast with many items, the month view draws the items of a week when that row
-scrolls into view. It uses `IntersectionObserver` for this, which every modern browser
-has; in tests, see [the FAQ](/faq#tests-crash-or-show-no-items-in-the-month-view).
+`dayMaxItems` sets how many rows of items a week shows, `3` by default, including the
+"+N more" row. `'auto'` fits as many as the height of the calendar allows.
 
 <ViewDemo view="MONTH" height={640} />
 
 ## WEEK
 
-One week of day cells, laid out like a single row of the month view. Good for
-planning by week without the noise of exact times.
+One week of day cells, laid out like a single row of the month view. It shows every
+item, without "+N more". Good for planning by week without the noise of exact times.
 
 <ViewDemo view="WEEK" />
 
 ## WEEK_TIME
 
-One week with a vertical timeline of hours. Items are sized by their duration, and
-overlapping items sit side by side. Items longer than 24 hours move to a row above the
-timeline, with arrows when they continue from the previous week or into the next one.
+One week on a vertical hour timeline. Items are sized by their duration. Overlapping
+items share the width and cascade, like in Google Calendar. Whole-day items and items
+of 24 hours or more go in the all-day row above the timeline; shorter items that cross
+midnight are split across their days. A red line marks the current time.
 
 <ViewDemo view="WEEK_TIME" />
 
 ## DAY
 
-A single day with the same hour timeline as `WEEK_TIME`, including the row for items
-longer than 24 hours. Good for a detailed daily schedule.
+A single day on the same hour timeline as `WEEK_TIME`, including the all-day row. Good
+for a detailed daily schedule.
 
 <ViewDemo view="DAY" />
 
 ## DAY_REVERSE
 
-A single day where hours run horizontally as columns. An item that spans several days
-is drawn on each day it covers. Good for wide layouts such as resource or room
-timelines.
+A single day where hours run horizontally. Items sit in lanes that never overlap, and
+an item that spans several days is drawn on each day from where it starts to where it
+ends on that day. Good for wide layouts such as resource or room timelines.
 
 <ViewDemo view="DAY_REVERSE" height={300} />
 
 ## WEEK_IN_PLACE
 
-One week where each day has a cell per hour. Items are grouped into the hour in which
+One week where each day has a cell per hour. Items are listed in the hour in which
 they **start**; their duration is not drawn. Good for seeing how many things begin at
 which hour, like a heat map of activity.
 
@@ -80,3 +101,17 @@ which hour, like a heat map of activity.
 The same grouping by start hour as `WEEK_IN_PLACE`, for a single day.
 
 <ViewDemo view="DAY_IN_PLACE" />
+
+## Hours and scrolling
+
+The hour views (`WEEK_TIME`, `DAY`, `DAY_REVERSE`, `WEEK_IN_PLACE` and `DAY_IN_PLACE`)
+show the hours from `startHour` (default `0`) up to `endHour` (default `24`,
+exclusive). Items outside these hours are cut off at the edge.
+
+When the view or the period changes, they scroll to `scrollToHour`: a number, or
+`'now'`. By default they scroll to the current time when today is visible, and to 8 AM
+otherwise. Scrolling needs a calendar with a fixed height.
+
+```jsx
+<Calendar currentView="WEEK_TIME" startHour={7} endHour={20} scrollToHour={9} />
+```

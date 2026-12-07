@@ -1,64 +1,44 @@
 ---
-title: Migrating to v2
-description: Upgrade react-lightweight-calendar from 1.x to 2.0, what changed and the steps to follow.
+title: Migrating to v3
+description: Upgrade react-lightweight-calendar from 2.x to 3.0, or from 1.x to 2.0, what changed and the steps to follow.
 ---
 
 import { Callout, Steps } from 'nextra/components';
 
-# Migrating to v2
+# Migrating to v3
 
-Version 2.0 changes how the package is installed and built. The component itself
-works the same: there are no removed or renamed props, and your calendars keep
-rendering as before.
+Version 3.0 rewrites the rendering with the same props and callbacks. Your calendars
+keep working; what changes is how they look and the class names and CSS variables
+behind them. The full list is in the
+[changelog](https://github.com/jovanjenjic/react-lightweight-calendar/blob/master/CHANGELOG.md).
 
-## What changed
+## What changed in 3.0
 
-| | 1.x | 2.0 |
+| | 2.x | 3.0 |
 | --- | --- | --- |
-| React | Installed by the package, React 18 only | Peer dependency, React 18 or 19 |
-| `date-fns` | Version 2 | Version 4 |
-| Build | CommonJS only | ESM and CommonJS |
-| Installed with it | Build and test tools, about 1,500 packages | `date-fns` and `classnames` |
-| `todayLabel` prop | Not available | Translate the "Today" button |
+| Layout | Items side by side | Google Calendar style: overlapping items cascade, multi-day items in lanes |
+| `MONTH` | Every item in the cell | Timed items as dots, "+N more" after `dayMaxItems` (3) rows |
+| Styles | `--b-*`, `--gs-*`, `--font-*` variables, BEM class names | `--rlc-*` variables, `rlc-*` class names, `theme` prop |
+| Global CSS | Reset margins of every element on the page | Styles only the calendar, inherits your font |
+| `yyyy-MM-dd` dates | Read as UTC, the previous day west of UTC | Local dates everywhere |
+| `data` | Sorted in place | Never sorted or changed |
+| Callback items | Your item plus layout fields such as `isStart` | Your original object |
+| `timeDateUTC` of whole-day cells | UTC midnight | Local midnight |
+| Exports | The component only | Component, types, enums, constants and helpers |
+| `cellDisplayMode.state` | Enum only in TypeScript | Plain strings too; `inactiveCells` only needed with `CUSTOM` |
 
-### React is a peer dependency
+### New in 3.0
 
-Version 1.x listed React as a regular dependency. If your app used a different React
-version, two copies ended up in the bundle, which breaks hooks with "Invalid hook
-call". Version 2.0 uses the React your app already has, and supports React 19.
-
-### Smaller install
-
-Version 1.x accidentally installed its own build and test tools, such as `node-sass`,
-`react-scripts` and Cypress, into every app that used it. Version 2.0 installs only
-`date-fns` and `classnames`.
-
-### date-fns 4
-
-Locale objects for the `locale` prop now come from `date-fns` 4. Named imports from
-`date-fns/locale` work the same as before:
-
-```js
-import { de } from 'date-fns/locale';
-```
-
-Default imports from a single locale file were removed in `date-fns` 3. Change them to
-named imports:
-
-```diff
-- import de from 'date-fns/locale/de';
-+ import { de } from 'date-fns/locale/de';
-```
-
-### ESM build
-
-The package now ships an ES module build next to the CommonJS one. Modern tooling
-picks it up automatically. It also fixes apps that use `"type": "module"`, such as new
-Vite projects: with 1.x, `import Calendar from 'react-lightweight-calendar'` returned
-an object there and React reported "Element type is invalid".
-
-The `package.json` now has an `exports` map. Imports of the package root and of files
-under `react-lightweight-calendar/dist/` keep working.
+- A view switcher (`onViewChange`, `views`) and titles per view in the toolbar.
+- Render props for every part: `renderNavigation`, `renderDayHeader`,
+  `renderDayNumber`, `renderHourLabel`, `renderMoreLink`, `renderCellContent`,
+  `renderColorDot`, `renderLegend`. The item renderers get an `info` argument.
+- `theme`, `className`, `style` and `--rlc-*` CSS variables.
+- `startHour`, `endHour`, `scrollToHour`, `dayMaxItems`, `labels`, `onMoreClick`,
+  `showColorDotsLegend`, `timeDateFormat.time`, `timeDateFormat.narrowDay`, and
+  `allDay` on items.
+- Responsive layout down to phone widths, keyboard support and a current-time line
+  that moves.
 
 ## Upgrade steps
 
@@ -67,30 +47,74 @@ under `react-lightweight-calendar/dist/` keep working.
 ### Update the package
 
 ```sh npm2yarn
-npm install react-lightweight-calendar@2
+npm install react-lightweight-calendar@3
 ```
 
-### Make sure React is installed
+### Move your styles to the new variables
 
-Your app needs `react` and `react-dom` 18 or newer as its own dependencies. Almost
-every React app already has them.
+Replace the old variables and class names with the `--rlc-*` variables and `rlc-*`
+classes; see [Styling & theming](/customStyling). For a dark mode, `theme="dark"` or
+`theme="auto"` replaces most custom rules.
 
-### Update date-fns
+| 2.x | 3.0 |
+| --- | --- |
+| `--b-100` | `--rlc-event-bg` |
+| `--b-200` | `--rlc-primary`, `--rlc-now-color` |
+| `--gs-0` | `--rlc-today-text` |
+| `--gs-50` | `--rlc-bg` |
+| `--gs-100` | `--rlc-surface` |
+| `--gs-200` | `--rlc-border` |
+| `--gs-300`, `--gs-500`, `--gs-600` | `--rlc-text-muted` |
+| `--gs-700`, `--gs-800` | `--rlc-text` |
+| `--font-*` | `--rlc-font-family`, `--rlc-font-size` |
 
-If you import locales, update `date-fns` to version 4 and change default locale
-imports to named imports, as shown above.
+### Give the calendar a height
 
-```sh npm2yarn
-npm install date-fns@4
-```
+The calendar fills its parent. Give the parent a height so the hour views scroll inside
+it; without one, the calendar takes the height of its content.
 
-### Check your build
+### Remove workarounds
 
-Remove workarounds you may have added for 1.x, such as forcing a single React version
-with `resolutions` or `overrides`, or reaching for `.default` after importing the
-component.
+Remove what 3.0 makes unnecessary: CSS that undid the global reset, copies of `data`
+made to avoid sorting, conversions of `timeDateUTC` from UTC midnight, `as` casts for
+`cellDisplayMode.state`, `IntersectionObserver` stubs in tests, and your own click
+handlers in `renderHeaderItem`, which now calls `onItemClick` itself.
+
+### Check the month view
+
+Month cells now show at most three rows of items with "+N more". Set
+`dayMaxItems="auto"` to fit the cell height, or a larger number for more rows.
 
 </Steps>
+
+## From 1.x to 2.0
+
+Version 2.0 changed how the package is installed and built; the component worked the
+same.
+
+| | 1.x | 2.0 |
+| --- | --- | --- |
+| React | Installed by the package, React 18 only | Peer dependency, React 18 or 19 |
+| `date-fns` | Version 2 | Version 4 |
+| Build | CommonJS only | ESM and CommonJS |
+| Installed with it | Build and test tools, about 1,500 packages | `date-fns` and `classnames` |
+| `todayLabel` prop | Not available | Translates the "Today" button |
+
+- **React is a peer dependency.** With 1.x, an app on another React version bundled two
+  copies, which breaks hooks with "Invalid hook call". Make sure your app has `react`
+  and `react-dom` 18 or newer as its own dependencies.
+- **date-fns 4.** Locale objects for `locale` come from `date-fns` 4. Default imports
+  from a single locale file were removed in `date-fns` 3; change them to named imports:
+
+  ```diff
+  - import de from 'date-fns/locale/de';
+  + import { de } from 'date-fns/locale/de';
+  ```
+
+- **ESM build.** Apps with `"type": "module"` got an object from
+  `import Calendar from 'react-lightweight-calendar'` with 1.x, and React reported
+  "Element type is invalid". The ES module build fixes that. Remove workarounds such as
+  reaching for `.default` or forcing a single React version with `overrides`.
 
 <Callout type="info">
   Something not working after the upgrade? See [FAQ & troubleshooting](/faq) or

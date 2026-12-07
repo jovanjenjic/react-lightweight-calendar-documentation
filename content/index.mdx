@@ -1,6 +1,6 @@
 ---
 title: Introduction
-description: React Lightweight Calendar is a customizable React calendar component with seven views for events, bookings, reservations or any entity with ISO 8601 dates.
+description: React Lightweight Calendar is a customizable React calendar component with seven views and a Google Calendar style layout, for events, bookings, reservations or any entity with dates.
 ---
 
 import { Cards } from 'nextra/components';
@@ -8,28 +8,35 @@ import Playground from '../components/demos/Playground';
 
 # React Lightweight Calendar
 
-A small, customizable calendar component for React. Give it an array of objects with
-ISO 8601 dates and it lays them out in a month, week, day or timeline view. It works
-for events, bookings, reservations, rentals, orders or anything else that has a date.
+A lightweight, customizable calendar for React. Give it an array of objects with dates
+and it lays them out the way Google Calendar does: a month grid, week and day
+timelines, a horizontal day timeline and hour-by-hour views. It works for events,
+bookings, reservations, rentals, orders or anything else that has a date.
 
 <Playground />
 
 ## Features
 
-- **Seven views**: month, week, week with hours, day, a horizontal day, and two
-  "in place" views that group items by hour. See [Views](/views).
-- **Any date field**: position items by `startTime`, by `createdAt`, or by an interval
-  like `startTime-endTime`. See [Data & positioning](/data).
-- **Interactive**: callbacks for items, cells, day names, day numbers, hours and color
-  dots. See [Interactions](/interactions).
-- **Custom rendering**: replace the default item or only its text. See
-  [Custom rendering](/custom-rendering).
-- **Any language**: day and month names come from a [date-fns](https://date-fns.org)
-  locale, with your own date formats. See [Localization](/localization).
-- **Themeable**: colors, fonts and spacing come from CSS custom properties. See
-  [Styling & theming](/customStyling).
-- **TypeScript**: written in TypeScript and ships its type definitions. See
-  [TypeScript](/types).
+- **Seven views** with a built-in toolbar and view switcher. See [Views](/views).
+- **Google Calendar layout**: overlapping items share the width and cascade, multi-day
+  items sit in lanes that never overlap, busy days show "+N more". See
+  [Data & positioning](/data).
+- **Any date field**: position items by `start`, by `createdAt`, or by an interval like
+  `start-end`. ISO strings, `Date` objects and timestamps all work.
+- **Interactive**: callbacks for items, cells, day names, day numbers, hours, color dots
+  and "+N more". See [Interactions](/interactions).
+- **Render any part**: items, toolbar, day headers, day numbers, hour labels, "+N more",
+  cell content and the legend. The calendar does the layout, you render the content.
+  See [Custom rendering](/custom-rendering).
+- **Any language**: names and formats come from a [date-fns](https://date-fns.org)
+  locale, the calendar's own texts from `labels`. See [Localization](/localization).
+- **Themeable**: light, dark and automatic themes, and CSS variables for colors, sizes
+  and fonts. See [Styling & theming](/customStyling).
+- **Responsive**: adapts to the width it gets, not the window, down to phones.
+- **No side effects on your page**: no global CSS, no outer margin or padding.
+- **Accessible**: items and controls work with the keyboard and have labels.
+- **TypeScript**: types, enums, defaults and helpers are exported, and `Calendar<T>`
+  types your items. See [TypeScript](/types).
 - **Small footprint**: React 18 or 19 as a peer dependency, plus `date-fns` and
   `classnames`. Ships ESM and CommonJS builds.
 
@@ -45,29 +52,39 @@ import Calendar from 'react-lightweight-calendar';
 
 const events = [
   {
-    id: '1',
+    id: 1,
     title: 'Design review',
-    startTime: '2025-06-02T09:00:00Z',
-    endTime: '2025-06-02T10:30:00Z',
+    start: '2025-06-02T09:00:00',
+    end: '2025-06-02T10:30:00',
   },
+  { id: 2, title: 'Conference', start: '2025-06-03', end: '2025-06-05' },
 ];
 
-export default function MyCalendar() {
-  const [currentDate, setCurrentDate] = useState('2025-06-02');
+export default function App() {
+  const [view, setView] = useState('WEEK_TIME');
+  const [date, setDate] = useState('2025-06-02');
 
   return (
-    <Calendar
-      data={events}
-      currentView="WEEK_TIME"
-      currentDate={currentDate}
-      setCurrentDate={setCurrentDate}
-      activeTimeDateField="startTime-endTime"
-    />
+    // The calendar fills its parent: give the parent a height.
+    <div style={{ height: 700 }}>
+      <Calendar
+        data={events}
+        activeTimeDateField="start-end"
+        currentView={view}
+        onViewChange={setView}
+        currentDate={date}
+        setCurrentDate={setDate}
+      />
+    </div>
   );
 }
 ```
 
-The styles are included: importing the component also imports its CSS.
+- `activeTimeDateField` names the fields that hold the dates: `"start-end"` for a range,
+  or a single field such as `"start"` for a moment.
+- `setCurrentDate` shows the navigation (today, previous, next) and `onViewChange` the
+  view switcher. Leave them out for a calendar without a toolbar.
+- The styles are included: importing the component also imports its CSS.
 
 ## Next steps
 
@@ -82,5 +99,4 @@ The styles are included: importing the component also imports its CSS.
 
 - npm: [react-lightweight-calendar](https://www.npmjs.com/package/react-lightweight-calendar)
 - GitHub: [jovanjenjic/react-lightweight-calendar](https://github.com/jovanjenjic/react-lightweight-calendar)
-- Example apps: [JavaScript](https://github.com/jovanjenjic/react-lightweight-calendar-example-js) and
-  [TypeScript](https://github.com/jovanjenjic/react-lightweight-calendar-example-ts), built with Vite, MUI, Formik and Yup
+- Changelog: [CHANGELOG.md](https://github.com/jovanjenjic/react-lightweight-calendar/blob/master/CHANGELOG.md)

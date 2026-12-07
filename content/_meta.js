@@ -15,7 +15,7 @@ export default {
   props: 'Props',
   types: 'TypeScript',
   '-- more': { type: 'separator', title: 'More' },
-  migration: 'Migrating to v2',
+  migration: 'Migrating to v3',
   faq: 'FAQ & troubleshooting',
   license: 'License',
   documentation: {

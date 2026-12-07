@@ -1,6 +1,6 @@
 ---
 title: Custom rendering
-description: Replace the default items of react-lightweight-calendar with your own components using renderItem, renderItemText, renderHeaderItem and renderHeaderItemText.
+description: Replace any part of react-lightweight-calendar with your own components, items, all-day bars, the toolbar, day headers, day numbers, hour labels, "+N more", cell content, color dots and the legend.
 ---
 
 import { Callout } from 'nextra/components';
@@ -8,61 +8,80 @@ import CustomRenderingDemo from '../components/demos/CustomRenderingDemo';
 
 # Custom rendering
 
-The calendar positions and sizes every item. What goes inside is up to you. There are
-two levels for regular items and two for the row of long items above the timeline.
+The calendar positions and sizes everything. What goes inside is up to you: every part
+has a render prop, and what it returns fills that part's place.
 
-| Prop | Replaces | Arguments | Views |
-| --- | --- | --- | --- |
-| `renderItem` | The whole item | `(item, isHovered)` | All |
-| `renderItemText` | Only the content of the default item | `(item)` | All |
-| `renderHeaderItem` | A whole item in the row above the timeline | `(item, extras)` | `WEEK_TIME`, `DAY` |
-| `renderHeaderItemText` | Only the content of such an item | `(item)` | `WEEK_TIME`, `DAY` |
+| Prop | Renders | Arguments |
+| --- | --- | --- |
+| [`renderItem`](#renderitem) | Every item outside the all-day row | `(item, isHovered, info)` |
+| [`renderItemText`](#renderitemtext) | The content of the default item | `(item, info)` |
+| [`renderHeaderItem`](#renderheaderitem) | An item in the all-day row | `(item, extras)` |
+| [`renderHeaderItemText`](#renderheaderitemtext) | Its content | `(item, info)` |
+| [`renderNavigation`](#rendernavigation) | The toolbar | `{ title, goToToday, goToPrevious, goToNext, ... }` |
+| [`renderDayHeader`](#renderdayheader) | Column headers of the hour views | `{ date, weekdayLabel, dayNumber, isToday, ... }` |
+| [`renderDayNumber`](#renderdaynumber) | Day numbers in `MONTH` and `WEEK` | `{ date, dayNumber, isToday, isCurrentMonth, ... }` |
+| [`renderHourLabel`](#renderhourlabel) | Hour labels | `{ hour, label, view }` |
+| [`renderMoreLink`](#rendermorelink) | "+N more" | `{ count, date, items }` |
+| [`renderCellContent`](#rendercellcontent) | Extra content in `MONTH` and `WEEK` cells | `{ date, dateInfo, items, isToday, isCurrentMonth }` |
+| [`renderColorDot`, `renderLegend`](#rendercolordot-and-renderlegend) | Color dots and their legend | `(dot)`, `(dots)` |
 
-Toggle them below to compare with the defaults.
+Toggle some of them below to compare with the defaults.
 
 <CustomRenderingDemo />
 
+## The `info` argument
+
+The item renderers receive `info`, which describes the piece being drawn:
+
+| Field | Description |
+| --- | --- |
+| `start`, `end` | The item's dates as `Date` objects. |
+| `view` | The current view. |
+| `timeLabel` | The formatted time, e.g. `9:00 AM – 10:30 AM`. Empty for all-day items. |
+| `startTimeLabel` | The start time alone, e.g. `9:00 AM`. Empty for all-day items. |
+| `isAllDay` | Drawn as a whole-day bar. |
+| `isMultiDay` | The item covers more than one day. |
+| `continuesBefore`, `continuesAfter` | This piece continues from an earlier day or into a later one, or is cut by `startHour` / `endHour`. |
+| `isCompact` | The item is drawn small: a short timeline item, or `DAY_REVERSE`. |
+| `isHovered` | The pointer is over any piece of this item, or it has focus. |
+
+The time labels use `timeDateFormat.time` and the `locale`, so they follow your
+language without extra work.
+
 ## `renderItem`
 
-Returns the element drawn for an item. The calendar still positions it, sizes it to the
-item's duration in timeline views, and handles hover and `onItemClick`.
+Returns the content of an item. The calendar still positions it, sizes it to the
+item's duration in timeline views, and handles hover, focus and `onItemClick`.
 
 ```jsx
 <Calendar
-  renderItem={(item, isHovered) => (
+  renderItem={(item, isHovered, info) => (
     <div className={isHovered ? 'event event--hovered' : 'event'}>
       <strong>{item.title}</strong>
+      {!info.isCompact && <span>{info.timeLabel}</span>}
       <span>{item.room}</span>
     </div>
   )}
 />
 ```
 
-`isHovered` is `true` while the pointer is over any part of that item, including the
-other parts of an item that spans several days. It is always `false` when
-`disableHoverEffect` is set.
-
-Fill the space you are given, for example with `height: 100%`, so that timeline items
-keep their size.
+The returned element fills the item, so `height: 100%` covers the whole timeline item.
+`isHovered` is always `false` when `disableHoverEffect` is set. Items in the all-day row
+of `WEEK_TIME` and `DAY` use `renderHeaderItem` instead.
 
 ## `renderItemText`
 
-Keeps the default box, with its background, border and hover style, and replaces only
-the text inside. Use it to change the time format or to add details.
+Keeps the default item, with its color, hover style and dot, and replaces only the text
+inside. Use it to add details.
 
 ```jsx
-import { format } from 'date-fns';
-
 <Calendar
-  renderItemText={(item) => (
+  renderItemText={(item, info) => (
     <>
-      <div>{item.title}</div>
-      <div>
-        {format(new Date(item.startTime), 'HH:mm')}–{format(new Date(item.endTime), 'HH:mm')}
-      </div>
+      <strong>{item.title}</strong> {info.startTimeLabel}
     </>
   )}
-/>;
+/>
 ```
 
 <Callout type="info">
@@ -71,12 +90,12 @@ import { format } from 'date-fns';
 
 ## `renderHeaderItem`
 
-In `WEEK_TIME` and `DAY`, items longer than 24 hours are drawn in a row above the
-timeline. `renderHeaderItem` replaces those items. Its second argument tells you where
-the item sits:
+In `WEEK_TIME` and `DAY`, whole-day items and items of 24 hours or more are drawn in the
+all-day row above the timeline. `renderHeaderItem` replaces those items. Its second
+argument is `info` plus where the item sits:
 
 ```ts
-interface HeaderItemExtras {
+interface HeaderItemExtras extends ItemRenderInfo {
   gridColumn: string;       // the CSS grid columns the item covers, e.g. '2 / 5'
   isFromPrevious?: boolean; // it started before the first visible day
   isFromNext?: boolean;     // it continues after the last visible day
@@ -86,25 +105,101 @@ interface HeaderItemExtras {
 ```jsx
 <Calendar
   renderHeaderItem={(item, { isFromPrevious, isFromNext }) => (
-    <button className="all-day" onClick={() => openEditor(item.id)}>
+    <div className="all-day">
       {isFromPrevious && '← '}
       {item.title}
       {isFromNext && ' →'}
+    </div>
+  )}
+/>
+```
+
+Custom header items call `onItemClick` like every other item.
+
+## `renderHeaderItemText`
+
+Keeps the default header item and replaces only its text.
+
+```jsx
+<Calendar renderHeaderItemText={(item) => <span>🗓 {item.title}</span>} />
+```
+
+## `renderNavigation`
+
+Replaces the toolbar. It receives everything the default toolbar uses, so the calendar
+keeps doing the date math:
+
+| Field | Description |
+| --- | --- |
+| `title` | The formatted period, e.g. `June 2025`. |
+| `currentDate`, `view` | The current date and view. |
+| `range` | `{ start, end }`, the first and last visible day. |
+| `goToToday`, `goToPrevious`, `goToNext` | Call `setCurrentDate` with the new date. |
+| `canNavigate` | `false` when `setCurrentDate` is not passed. |
+| `views`, `onViewChange` | The views to offer and your `onViewChange`. |
+| `labels` | The resolved [labels](/localization#labels). |
+
+```jsx
+<Calendar
+  renderNavigation={({ title, goToToday, goToPrevious, goToNext }) => (
+    <div className="toolbar">
+      <button onClick={goToPrevious}>‹</button>
+      <button onClick={goToToday}>Today</button>
+      <button onClick={goToNext}>›</button>
+      <strong>{title}</strong>
+    </div>
+  )}
+/>
+```
+
+## `renderDayHeader`
+
+Replaces the column headers of the hour views. It receives `date`, `dateInfo`,
+`weekdayLabel` (formatted with `timeDateFormat.day`), `dayNumber`, `isToday`, `view`,
+the day's `colorDot`, and `onWeekdayClick` and `onDayNumberClick`, which call
+`onDayStringClick` and `onDayNumberClick` like the default buttons. A click anywhere on
+the header still calls `onCellHeaderClick`.
+
+```jsx
+<Calendar
+  renderDayHeader={({ weekdayLabel, dayNumber, isToday, onDayNumberClick }) => (
+    <button className={isToday ? 'head head--today' : 'head'} onClick={onDayNumberClick}>
+      {weekdayLabel} {dayNumber}
     </button>
   )}
 />
 ```
 
-<Callout type="warning">
-  A custom header item does not call `onItemClick` on its own. Add your own click
-  handler, as in the example above.
-</Callout>
+## `renderDayNumber`
 
-## `renderHeaderItemText`
+Replaces the day number at the top of `MONTH` and `WEEK` cells. It receives `date`,
+`dateInfo`, `dayNumber`, `isToday`, `isCurrentMonth` and the day's `colorDot`. A click
+on it calls `onDayNumberClick`.
 
-Keeps the default header item, with its arrows for items continuing from or to another
-week, and replaces only its text.
+## `renderHourLabel`
+
+Replaces the hour labels of the hour views. It receives `hour` (0–23), `label`
+(formatted with `timeDateFormat.hour`) and `view`. A click on it calls `onHourClick`.
+
+## `renderMoreLink`
+
+Replaces the text of the "+N more" link in `MONTH`. It receives `count`, the number of
+hidden items, the `date`, and all `items` of that day. The link still opens the day's
+list, or calls `onMoreClick`.
 
 ```jsx
-<Calendar renderHeaderItemText={(item) => <span>🗓 {item.title}</span>} />
+<Calendar renderMoreLink={({ count }) => `${count} more…`} />
 ```
+
+## `renderCellContent`
+
+Adds content to the background of `MONTH` and `WEEK` cells, under the items, for
+example a price or an availability marker. It receives `date`, `dateInfo`, the `items`
+of that day, `isToday` and `isCurrentMonth`. The
+[booking calendar example](/examples#booking-calendar) uses it.
+
+## `renderColorDot` and `renderLegend`
+
+`renderColorDot(dot)` replaces the content of a day's [color dot](/color-dots);
+clicking it still calls `onColorDotClick`. `renderLegend(dots)` replaces the legend
+under the calendar and receives every dot from `colorDots`.

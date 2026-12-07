@@ -5,172 +5,94 @@ description: Complete reference of every react-lightweight-calendar prop, with t
 
 # Props
 
-All props are optional, but a calendar shows nothing until it has `data` and an
-`activeTimeDateField` that matches it.
-
-## Overview
-
-| Prop | Type | Default |
-| --- | --- | --- |
-| [`data`](#data) | `Record<string, any>[]` | `[]` |
-| [`activeTimeDateField`](#activetimedatefield) | `string` | `''` |
-| [`currentView`](#currentview) | `string` | `'MONTH'` |
-| [`currentDate`](#currentdate) | `string \| Date` | today |
-| [`setCurrentDate`](#setcurrentdate) | `(date: string \| Date) => void` | none, navigation hidden |
-| [`weekStartsOn`](#weekstartson) | `number` (0–6) | `1` (Monday) |
-| [`locale`](#locale) | date-fns `Locale` | `enUS` |
-| [`todayLabel`](#todaylabel) | `string` | `'Today'` |
-| [`timeDateFormat`](#timedateformat) | `{ day?, hour?, monthYear? }` | `{ day: 'EEE', hour: 'hh a', monthYear: 'MMMM yyyy' }` |
-| [`colorDots`](#colordots) | `ColorDot[]` | none |
-| [`cellDisplayMode`](#celldisplaymode) | `CellDisplayMode` | all cells expanded |
-| [`disableHoverEffect`](#disablehovereffect) | `boolean` | `false` |
-| [`renderItem`](#renderitem) | `(item, isHovered) => JSX.Element` | default item |
-| [`renderItemText`](#renderitemtext) | `(item) => JSX.Element` | title and time |
-| [`renderHeaderItem`](#renderheaderitem) | `(item, extras) => JSX.Element` | default item |
-| [`renderHeaderItemText`](#renderheaderitemtext) | `(item) => JSX.Element` | title |
-| [`onItemClick`](#onitemclick) | `(item, event) => void` | none |
-| [`onCellClick`](#oncellclick) | `(dateInfo, event) => void` | none |
-| [`onCellHeaderClick`](#oncellheaderclick) | `(dateInfo, event) => void` | none |
-| [`onDayNumberClick`](#ondaynumberclick) | `(day: string, event) => void` | none |
-| [`onDayStringClick`](#ondaystringclick) | `(day: string \| Date, event) => void` | none |
-| [`onHourClick`](#onhourclick) | `(value: DateInfo \| number, event) => void` | none |
-| [`onColorDotClick`](#oncolordotclick) | `(dot: ColorDot, event) => void` | none |
-
-The exact TypeScript declarations are on the [TypeScript](/types) page.
+All props are optional, but a calendar shows no items until it has `data` and an
+`activeTimeDateField` that matches it. `T` is the type of your items; see
+[TypeScript](/types).
 
 ## Data
 
-### `data`
-
-The items to show. Each item needs a unique, truthy `id` and the date fields named by
-`activeTimeDateField`. `title`, `bgColor` and `textColor` are used by the default
-rendering; any other fields are kept and passed back to you.
-See [Data & positioning](/data).
-
-### `activeTimeDateField`
-
-The field that positions items, such as `'startTime'`, or two fields joined by `-` for
-an interval, such as `'startTime-endTime'`. Items without a value in these fields are
-not shown. Field names cannot contain `-`.
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `data` | `T[]` | `[]` | The items to show. Never sorted or changed. See [Data & positioning](/data). |
+| `activeTimeDateField` | `string` | — | The date field, such as `'start'`, or two fields joined by `-` for a range, such as `'start-end'`. Field names cannot contain `-`. |
 
 ## View and navigation
 
-### `currentView`
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `currentView` | `CalendarView` | `'MONTH'` | One of the seven [views](/views). Lowercase names work too. |
+| `currentDate` | `string \| Date` | today | A day in the period to show: `'yyyy-MM-dd'` or a `Date`. |
+| `setCurrentDate` | `(date: string \| Date) => void` | — | Shows "Today", previous and next. Called with the new date as `'yyyy-MM-dd'`. |
+| `onViewChange` | `(view: CalendarView) => void` | — | Shows the view switcher. Called with the chosen view. |
+| `views` | `CalendarView[]` | all seven | The views the switcher offers, in this order. |
+| `weekStartsOn` | `0`–`6` | `1` (Monday) | First day of the week, `0` is Sunday. Applies to `MONTH` and the week views. |
 
-One of `'MONTH'`, `'WEEK'`, `'WEEK_TIME'`, `'DAY'`, `'DAY_REVERSE'`,
-`'WEEK_IN_PLACE'` or `'DAY_IN_PLACE'`. See [Views](/views).
+The toolbar is shown when `setCurrentDate`, `onViewChange` or `renderNavigation` is
+passed. See [Navigation](/interactions#navigation).
 
-### `currentDate`
+## Hours
 
-The date whose month, week or day is shown, as `'yyyy-MM-dd'` or a `Date`. Defaults to
-today. The calendar does not change it on its own.
-
-### `setCurrentDate`
-
-Called by the built-in navigation with the new date as `'yyyy-MM-dd'`. Passing it
-shows the previous, next and "Today" buttons; leaving it out hides them.
-See [Navigation](/interactions#navigation).
-
-### `weekStartsOn`
-
-The first day of the week, from `0` (Sunday) to `6` (Saturday). Applies to `MONTH`,
-`WEEK`, `WEEK_TIME` and `WEEK_IN_PLACE`.
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `startHour` | `number` | `0` | First hour shown in the hour views, `0`–`23`. |
+| `endHour` | `number` | `24` | Hour at which the hour views end, exclusive, up to `24`. |
+| `scrollToHour` | `number \| 'now'` | `'now'` on today, otherwise `8` | Hour the hour views scroll to when the view or the period changes. Needs a fixed height. |
+| `dayMaxItems` | `number \| 'auto'` | `3` | Rows of items per week in `MONTH`, including "+N more". `'auto'` fits the cell height. |
 
 ## Language and formats
 
-### `locale`
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `locale` | date-fns `Locale` | `enUS` | Month and weekday names, and date and time formats. |
+| `labels` | `CalendarLabels` | English | `{ today, previous, next, allDay, more, close, viewSwitcher, views }`, all optional. |
+| `todayLabel` | `string` | `'Today'` | Shortcut for `labels.today`; wins when both are set. |
+| `timeDateFormat` | `TimeFormat` | `{ day: 'EEE', narrowDay: 'EEEEE', hour: 'h a', time: 'p' }` | date-fns patterns for weekdays, narrow weekdays, hour labels, the toolbar title (`monthYear`) and item times. |
 
-A [date-fns locale](https://date-fns.org/docs/I18n) used for day and month names.
-See [Localization](/localization).
-
-### `todayLabel`
-
-The text of the "Today" button.
-
-### `timeDateFormat`
-
-[date-fns format strings](https://date-fns.org/docs/format) for the weekday names
-(`day`), hour labels (`hour`) and navigation title (`monthYear`). Keys you leave out
-keep their defaults. See [Localization](/localization#timedateformat).
+See [Localization & formats](/localization).
 
 ## Appearance
 
-### `colorDots`
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `theme` | `'light' \| 'dark' \| 'auto'` | `'light'` | The palette; `'auto'` follows the system setting. |
+| `className` | `string` | — | Added to the root element, for example for [CSS variables](/customStyling#css-variables). |
+| `style` | `CSSProperties` | — | Set on the root element. |
+| `colorDots` | `ColorDot[]` | — | Colored dots on days: `{ color, text, date }`. See [Color dots](/color-dots). |
+| `showColorDotsLegend` | `boolean` | `true` | Shows the legend of the dot colors under the calendar. |
+| `cellDisplayMode` | `CellDisplayMode` | all expanded | Cells that show only their last item, per view. See [Collapsing cells](/cell-display-mode). |
+| `disableHoverEffect` | `boolean` | `false` | Turns off the hover highlight; `isHovered` is then always `false`. |
 
-Dots that mark whole days, with a generated legend. Each dot is
-`{ color, text, date }` with `date` as `'yyyy-MM-dd'`. See [Color dots](/color-dots).
+## Render props
 
-### `cellDisplayMode`
+| Prop | Renders | Arguments |
+| --- | --- | --- |
+| `renderItem` | Every item outside the all-day row | `(item, isHovered, info)` |
+| `renderItemText` | The content of the default item | `(item, info)` |
+| `renderHeaderItem` | An item in the all-day row of `WEEK_TIME` and `DAY` | `(item, { gridColumn, isFromPrevious, isFromNext, ...info })` |
+| `renderHeaderItemText` | Its content | `(item, info)` |
+| `renderNavigation` | The toolbar | `{ title, currentDate, view, range, goToToday, goToPrevious, goToNext, canNavigate, views, onViewChange, labels }` |
+| `renderDayHeader` | Column headers of the hour views | `{ date, dateInfo, weekdayLabel, dayNumber, isToday, view, colorDot, onWeekdayClick, onDayNumberClick }` |
+| `renderDayNumber` | Day numbers in `MONTH` and `WEEK` | `{ date, dateInfo, dayNumber, isToday, isCurrentMonth, colorDot }` |
+| `renderHourLabel` | Hour labels | `{ hour, label, view }` |
+| `renderMoreLink` | "+N more" | `{ count, date, items }` |
+| `renderCellContent` | Extra content in `MONTH` and `WEEK` cells | `{ date, dateInfo, items, isToday, isCurrentMonth }` |
+| `renderColorDot` | A color dot | `(dot)` |
+| `renderLegend` | The legend | `(dots)` |
 
-Collapses cells in `MONTH`, `WEEK`, `WEEK_IN_PLACE` and `DAY_IN_PLACE` so each shows
-only its last item. See [Collapsing cells](/cell-display-mode).
-
-```js
-{ MONTH: { state: 'CUSTOM', inactiveCells: ['2025-06-03'] } }
-```
-
-### `disableHoverEffect`
-
-Turns off hover tracking. Items then never get the `item--hovered` and
-`sub-item--hovered` classes, and `renderItem` always receives `isHovered = false`.
-
-## Custom rendering
-
-### `renderItem`
-
-Replaces the whole item. Receives the item and whether it is hovered.
-
-### `renderItemText`
-
-Replaces only the content of the default item. Ignored when `renderItem` is set.
-
-### `renderHeaderItem`
-
-Replaces items in the row above the timeline in `WEEK_TIME` and `DAY`, which holds
-items longer than 24 hours. Receives the item and
-`{ gridColumn, isFromPrevious, isFromNext }`. Custom header items do not call
-`onItemClick` on their own.
-
-### `renderHeaderItemText`
-
-Replaces only the content of those header items.
-
-See [Custom rendering](/custom-rendering) for examples.
+Every render prop returns any React node. See [Custom rendering](/custom-rendering).
 
 ## Callbacks
 
-Every callback receives a value and the React mouse event.
-See [Interactions & callbacks](/interactions) for a live log of what each one receives.
+| Prop | Receives | Fires on |
+| --- | --- | --- |
+| `onItemClick` | `(item, event)` | An item, with your original object |
+| `onCellClick` | `(dateInfo, event)` | An empty cell or hour slot |
+| `onCellHeaderClick` | `(dateInfo, event)` | A day header or the all-day row of the hour views |
+| `onDayNumberClick` | `('yyyy-MM-dd', event)` | A day number |
+| `onDayStringClick` | `('yyyy-MM-dd', event)` | A weekday name; in day views it receives `currentDate` as given |
+| `onHourClick` | `(hour, event)` or `(dateInfo, event)` | An hour label: the hour in week views, a `DateInfo` in day views |
+| `onColorDotClick` | `(dot, event)` | A color dot or a legend entry |
+| `onMoreClick` | `(date, items, event)` | "+N more"; without it, a list of the day opens |
 
-### `onItemClick`
-
-An item was clicked. Receives the item with all your fields.
-
-### `onCellClick`
-
-An empty part of a cell was clicked. Receives a
-[`DateInfo`](/interactions#the-dateinfo-object) whose `timeDate` is the cell's key.
-
-### `onCellHeaderClick`
-
-The header strip of a day column was clicked, in `WEEK_TIME`, `DAY`, `WEEK_IN_PLACE`
-and `DAY_IN_PLACE`. Receives a `DateInfo`.
-
-### `onDayNumberClick`
-
-A day number was clicked. Receives the date as `'yyyy-MM-dd'`.
-
-### `onDayStringClick`
-
-A weekday name was clicked. Receives the date as `'yyyy-MM-dd'`; in day views it
-receives `currentDate` as you passed it.
-
-### `onHourClick`
-
-An hour label was clicked. Receives the hour as a number in `WEEK_TIME` and
-`WEEK_IN_PLACE`, and a `DateInfo` with `hour` in `DAY`, `DAY_REVERSE` and
-`DAY_IN_PLACE`.
-
-### `onColorDotClick`
-
-A color dot or its legend entry was clicked. Receives the dot object.
+See [Interactions & callbacks](/interactions) for a live log of what each one receives,
+and [`DateInfo`](/interactions#the-dateinfo-object) for its fields.

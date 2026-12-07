@@ -8,15 +8,15 @@ import CellDisplayModeDemo from '../components/demos/CellDisplayModeDemo';
 
 # Collapsing cells
 
-A busy day can push the rest of the month out of sight. `cellDisplayMode` collapses
-cells so that each shows only its **last** item.
+A busy day can crowd out the rest of the week. `cellDisplayMode` collapses cells so
+that each shows only its **last** item.
 
 <CellDisplayModeDemo />
 
 ## Shape
 
-`cellDisplayMode` has an entry per view. Each entry has a `state` and a list of
-`inactiveCells`:
+`cellDisplayMode` has an entry per view, each with a `state`. `inactiveCells` lists the
+collapsed cells and is only needed with `CUSTOM`:
 
 ```jsx
 <Calendar
@@ -25,10 +25,7 @@ cells so that each shows only its **last** item.
       state: 'CUSTOM',
       inactiveCells: ['2025-06-03', '2025-06-10'],
     },
-    WEEK_IN_PLACE: {
-      state: 'ALL_COLLAPSED',
-      inactiveCells: [],
-    },
+    WEEK_IN_PLACE: { state: 'ALL_COLLAPSED' },
   }}
 />
 ```
@@ -40,7 +37,8 @@ cells so that each shows only its **last** item.
 | `CUSTOM` | Cells listed in `inactiveCells` are collapsed, the others are expanded. |
 
 It applies to `MONTH`, `WEEK`, `WEEK_IN_PLACE` and `DAY_IN_PLACE`. The timeline views
-size items by time instead, so they have nothing to collapse.
+size items by time instead, so they have nothing to collapse. Collapsed cells get a
+shaded background.
 
 ## Cell keys
 
@@ -71,13 +69,20 @@ const [inactiveCells, setInactiveCells] = useState([]);
 ```
 
 <Callout type="info">
-  In `MONTH`, an item that spans several days is hidden from the later days of its run
-  once one of its days is collapsed, so a collapsed day does not leave a broken bar
-  behind.
+  In `MONTH` and `WEEK`, a bar that crosses a collapsed day is split around it: the
+  bar continues on the days before and after, and the collapsed day shows only its own
+  last item.
 </Callout>
 
 ## TypeScript
 
-The package types `state` as an enum it does not export, so a plain `'CUSTOM'` string
-does not type-check. Derive the type from the props instead; see
-[TypeScript](/types#cell-display-mode).
+`state` accepts the plain strings as well as the exported `CellDisplayModeState` enum,
+and `CellDisplayMode` types the whole object:
+
+```tsx
+import type { CellDisplayMode } from 'react-lightweight-calendar';
+
+const cellDisplayMode: CellDisplayMode = {
+  MONTH: { state: 'CUSTOM', inactiveCells: ['2025-06-03'] },
+};
+```

@@ -12,7 +12,9 @@ import { Callout, Steps } from 'nextra/components';
 - **React 18 or 19.** `react` and `react-dom` are peer dependencies, so the calendar
   uses the React version your app already has.
 - **A bundler that handles CSS imports.** The component imports its own stylesheet.
-  Vite, Next.js, webpack and Create React App all do this out of the box.
+  Vite, Next.js and webpack all do this out of the box.
+- **A current browser**: Chrome and Edge 111+, Firefox 113+, Safari 16.2+. The layout
+  uses CSS container queries and `color-mix()`.
 
 The package also depends on `date-fns` and `classnames`, which your package manager
 installs automatically.
@@ -29,56 +31,65 @@ npm install react-lightweight-calendar
 
 ### Prepare your data
 
-Each item needs a unique `id` and at least one date field in a format that
-`new Date()` understands, ideally ISO 8601.
+Items can be any objects. Give each one a date field, or two for a range, and
+optionally an `id`, a `title` and colors. See [Data & positioning](/data).
 
 ```js
 const events = [
   {
-    id: '1',
+    id: 1,
     title: 'Conference',
-    startTime: '2025-06-02T08:00:00Z',
-    endTime: '2025-06-04T17:00:00Z',
+    start: '2025-06-02',
+    end: '2025-06-04',
   },
   {
-    id: '2',
+    id: 2,
     title: 'Lunch',
-    startTime: '2025-06-03T12:00:00Z',
-    endTime: '2025-06-03T13:00:00Z',
-    bgColor: '#bbf7d0',
-    textColor: '#14532d',
+    start: '2025-06-03T12:00:00',
+    end: '2025-06-03T13:00:00',
+    bgColor: '#33b679',
   },
 ];
 ```
 
 ### Render the calendar
 
-Tell the calendar which field to position items by with `activeTimeDateField`. Two
-fields joined by `-` describe an interval.
+Tell the calendar which fields hold the dates with `activeTimeDateField`. Two fields
+joined by `-` describe a range.
 
 ```jsx
 import { useState } from 'react';
 import Calendar from 'react-lightweight-calendar';
 
 export default function EventsCalendar() {
-  const [currentDate, setCurrentDate] = useState('2025-06-02');
+  const [view, setView] = useState('MONTH');
+  const [date, setDate] = useState('2025-06-02');
 
   return (
-    <Calendar
-      data={events}
-      currentView="MONTH"
-      currentDate={currentDate}
-      setCurrentDate={setCurrentDate}
-      activeTimeDateField="startTime-endTime"
-    />
+    <div style={{ height: 640 }}>
+      <Calendar
+        data={events}
+        activeTimeDateField="start-end"
+        currentView={view}
+        onViewChange={setView}
+        currentDate={date}
+        setCurrentDate={setDate}
+      />
+    </div>
   );
 }
 ```
 
+### Give it a height
+
+The calendar fills its parent. With a height, the hour views scroll inside it; without
+one, the calendar takes the height of its content.
+
 ### Navigate
 
-Passing `setCurrentDate` shows the built-in navigation: previous, next and "Today".
-Leave it out to hide the navigation and drive `currentDate` yourself.
+Passing `setCurrentDate` shows the built-in navigation: "Today", previous and next.
+`onViewChange` adds the view switcher. Leave both out for a calendar without a
+toolbar and drive `currentDate` and `currentView` yourself.
 
 </Steps>
 
@@ -89,49 +100,58 @@ The package ships both builds, and your tooling picks the right one:
 ```js
 // ES modules (Vite, Next.js, webpack, modern Node)
 import Calendar from 'react-lightweight-calendar';
+// or: import { Calendar } from 'react-lightweight-calendar';
 
 // CommonJS
-const Calendar = require('react-lightweight-calendar').default;
+const { Calendar } = require('react-lightweight-calendar');
 ```
+
+The stylesheet is imported by the component. It is also available on its own as
+`react-lightweight-calendar/styles.css`.
 
 ## Framework notes
 
 ### Next.js (App Router)
 
-The calendar uses React state, so render it from a Client Component:
+The package is marked `'use client'`, so Server Components can import and render it
+directly. The calendar highlights today and places items in the visitor's time zone,
+which the server cannot know, so the server HTML and the browser can disagree and
+React reports a hydration mismatch. To avoid that, render the calendar only in the
+browser:
 
-```jsx filename="app/calendar/EventsCalendar.jsx"
-'use client';
-
-import Calendar from 'react-lightweight-calendar';
-
-export default function EventsCalendar({ events }) {
-  return <Calendar data={events} currentView="WEEK_TIME" activeTimeDateField="startTime-endTime" />;
-}
-```
-
-The calendar highlights today and places items in the visitor's time zone. A page
-rendered on the server cannot know either, so the server HTML and the browser can
-disagree and React reports a hydration mismatch. To avoid that, render the calendar
-only in the browser:
-
-```jsx filename="app/calendar/ClientCalendar.jsx"
+```tsx filename="app/schedule/Calendar.tsx"
 'use client';
 
 import dynamic from 'next/dynamic';
 
-const Calendar = dynamic(() => import('react-lightweight-calendar'), { ssr: false });
+const Calendar = dynamic(() => import('react-lightweight-calendar'), {
+  ssr: false,
+});
 
 export default Calendar;
 ```
 
-This documentation renders its demos the same way.
+This documentation renders its demos the same way. A full example is on the
+[examples page](/examples#nextjs-app-router).
 
-### Next.js (Pages Router), Vite, Create React App
+### Next.js (Pages Router), Vite, webpack
 
 No extra setup. Import the component and render it.
 
+### Jest
+
+Jest does not handle CSS imports. Map them to a stub, as for any package that imports
+CSS:
+
+```js filename="jest.config.js"
+module.exports = {
+  moduleNameMapper: { '\\.css$': '<rootDir>/test/styleStub.js' },
+};
+```
+
+Vitest needs nothing extra.
+
 <Callout type="info">
-  For translated day and month names you also import a locale from `date-fns`.
-  Install `date-fns` in your app to do that; see [Localization](/localization).
+  For translated day and month names you import a locale from `date-fns`. Install
+  `date-fns` 4 in your app to do that; see [Localization](/localization).
 </Callout>

@@ -1,6 +1,6 @@
 ---
 title: Localization & formats
-description: Translate react-lightweight-calendar with date-fns locales, change date formats with timeDateFormat, set the first day of the week and translate the Today button.
+description: Translate react-lightweight-calendar with date-fns locales and labels, change date formats with timeDateFormat and set the first day of the week.
 ---
 
 import { Callout } from 'nextra/components';
@@ -12,10 +12,10 @@ Four props control language and formats:
 
 | Prop | Controls | Default |
 | --- | --- | --- |
-| `locale` | Day and month names | `enUS` from `date-fns` |
-| `timeDateFormat` | How weekdays, hours and the month title are formatted | `{ day: 'EEE', hour: 'hh a', monthYear: 'MMMM yyyy' }` |
+| `locale` | Month and weekday names, date and time formats | `enUS` from `date-fns` |
+| `labels` | The calendar's own texts: "Today", "All day", "+N more", view names, … | English, see `DEFAULT_LABELS` |
+| `timeDateFormat` | How weekdays, hours, the toolbar title and item times are formatted | `{ day: 'EEE', narrowDay: 'EEEEE', hour: 'h a', time: 'p' }` |
 | `weekStartsOn` | The first day of the week | `1` (Monday) |
-| `todayLabel` | The text of the "Today" button | `'Today'` |
 
 <LocalizationDemo />
 
@@ -31,33 +31,70 @@ npm install date-fns
 ```jsx
 import { de } from 'date-fns/locale';
 
-<Calendar locale={de} todayLabel="Heute" />;
+<Calendar locale={de} />;
 ```
+
+The locale translates month and weekday names and also sets the default formats of
+the toolbar title and of item times (`p`, the locale's short time).
 
 <Callout type="info">
   Use the same major version of `date-fns` as the calendar, which is version 4, so
   your app does not bundle two copies.
 </Callout>
 
-## `todayLabel`
+## `labels`
 
-The calendar does not translate its "Today" button through the locale. Set the text
-yourself:
+The locale does not cover the calendar's own texts. Set them with `labels`; every key
+is optional, and keys you leave out keep their English defaults.
 
 ```jsx
-<Calendar locale={fr} todayLabel="Aujourd'hui" />
+import { de } from 'date-fns/locale';
+
+<Calendar
+  locale={de}
+  labels={{
+    today: 'Heute',
+    previous: 'Zurück',
+    next: 'Weiter',
+    allDay: 'Ganztägig',
+    close: 'Schließen',
+    viewSwitcher: 'Ansicht',
+    more: (count) => `+${count} weitere`,
+    views: { MONTH: 'Monat', WEEK_TIME: 'Woche', DAY: 'Tag' },
+  }}
+/>;
 ```
+
+| Key | Default | Where it appears |
+| --- | --- | --- |
+| `today` | `'Today'` | The "Today" button |
+| `previous`, `next` | `'Previous period'`, `'Next period'` | Accessible names of the arrows |
+| `allDay` | `'All day'` | The label of the all-day row |
+| `more` | a function returning `+N more` | The "+N more" link, given the count |
+| `close` | `'Close'` | The close button of the "+N more" list |
+| `viewSwitcher` | `'View'` | Accessible name of the view switcher |
+| `views` | `'Month'`, `'Week'`, `'Week schedule'`, `'Day'`, `'Day timeline'`, `'Week by hour'`, `'Day by hour'` | The view switcher buttons |
+
+`todayLabel` is a shortcut for `labels.today`; when both are set, `todayLabel` wins.
+The defaults are exported as `DEFAULT_LABELS`.
 
 ## `timeDateFormat`
 
-An object with up to three [date-fns format
-strings](https://date-fns.org/docs/format). Keys you leave out keep their defaults.
+An object of [date-fns format strings](https://date-fns.org/docs/format). Keys you
+leave out keep their defaults.
 
 | Key | Where it appears | Default | Example output |
 | --- | --- | --- | --- |
-| `day` | Weekday names above the columns | `'EEE'` | Mon |
-| `hour` | Hour labels on the timeline | `'hh a'` | 09 AM |
-| `monthYear` | The title of the navigation | `'MMMM yyyy'` | June 2025 |
+| `day` | Weekday names | `'EEE'` | Mon |
+| `narrowDay` | Weekday names in narrow columns | `'EEEEE'` | M |
+| `hour` | Hour labels on the timeline | `'h a'` | 9 AM |
+| `monthYear` | The toolbar title | depends on the view | June 2025 |
+| `time` | Times inside items | `'p'` | 9:00 AM |
+
+Without `monthYear`, the title fits the view: `June 2025` in `MONTH` and in weeks
+within one month, a range such as `Jun 30 – Jul 6, 2025` for weeks that cross months,
+and the full date such as `Monday, June 2nd, 2025` in the day views. A `monthYear`
+pattern is used as it is in every view.
 
 Some useful tokens:
 
@@ -66,52 +103,32 @@ Some useful tokens:
 | `EEEEE` | M | `HH:mm` | 09:00 (24-hour) |
 | `EEEEEE` | Mo | `HH` | 09 |
 | `EEE` | Mon | `h a` | 9 AM |
-| `EEEE` | Monday | `H` | 9 |
+| `EEEE` | Monday | `p` | 9:00 AM, in the locale's format |
 | `LLL y` | Jun 2025 | `LLLL yyyy` | June 2025 |
 
 ```jsx
 <Calendar
   timeDateFormat={{
-    day: 'EEEEEE',        // two-letter weekday names
-    hour: 'HH:mm',        // 24-hour clock
-    monthYear: 'LLLL yyyy',
+    day: 'EEEEEE',  // two-letter weekday names
+    hour: 'HH:mm',  // 24-hour clock on the timeline
+    time: 'HH:mm',  // 24-hour clock inside items
   }}
 />
 ```
 
-For the month title in languages that inflect month names, such as Serbian or Polish,
-use the standalone tokens `LLLL` and `LLL` rather than `MMMM` and `MMM`.
+For the title in languages that inflect month names, such as Serbian or Polish, use
+the standalone tokens `LLLL` and `LLL` rather than `MMMM` and `MMM`.
 
 Full weekday names (`EEEE`) can be wider than a day column in the week views,
-especially in German or French. Prefer `EEE` or the two-letter `EEEEEE` there.
+especially in German or French. On narrow columns the calendar switches to
+`narrowDay` on its own.
 
 ## `weekStartsOn`
 
-A number from `0` (Sunday) to `6` (Saturday). It affects `MONTH`, `WEEK`, `WEEK_TIME`
-and `WEEK_IN_PLACE`. It is not taken from the locale, so to follow the locale's
-convention pass it along:
+A number from `0` (Sunday) to `6` (Saturday), `1` by default. It affects `MONTH`,
+`WEEK`, `WEEK_TIME` and `WEEK_IN_PLACE`. It is not taken from the locale, so to follow
+the locale's convention pass it along:
 
 ```jsx
 <Calendar locale={de} weekStartsOn={de.options?.weekStartsOn ?? 1} />
-```
-
-## Item times
-
-The time shown inside default items uses a fixed short format, such as `9:00AM`. To
-show it in another format or language, render the text yourself with
-[`renderItemText`](/custom-rendering#renderitemtext):
-
-```jsx
-import { format } from 'date-fns';
-import { de } from 'date-fns/locale';
-
-<Calendar
-  locale={de}
-  renderItemText={(item) => (
-    <>
-      <div>{item.title}</div>
-      <div>{format(new Date(item.startTime), 'p', { locale: de })}</div>
-    </>
-  )}
-/>;
 ```

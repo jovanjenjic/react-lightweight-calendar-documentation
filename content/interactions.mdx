@@ -1,6 +1,6 @@
 ---
 title: Interactions & callbacks
-description: Every callback of react-lightweight-calendar, what it receives in each view, the DateInfo object, and how to control navigation.
+description: Every callback of react-lightweight-calendar, what it receives in each view, the DateInfo object, "+N more", the view switcher and how to control navigation.
 ---
 
 import { Callout } from 'nextra/components';
@@ -17,16 +17,19 @@ React mouse event. Click around below to see what each callback receives.
 
 | Callback | Fires when you click | First argument | Views |
 | --- | --- | --- | --- |
-| `onItemClick` | An item | The item | All |
-| `onCellClick` | An empty part of a cell | [`DateInfo`](#the-dateinfo-object) | All |
-| `onCellHeaderClick` | The header strip of a day column | `DateInfo` | `WEEK_TIME`, `DAY`, `WEEK_IN_PLACE`, `DAY_IN_PLACE` |
+| `onItemClick` | An item | Your original item | All |
+| `onCellClick` | An empty part of a cell or hour slot | [`DateInfo`](#the-dateinfo-object) | All |
+| `onCellHeaderClick` | A day header, or the all-day row | `DateInfo` | Hour views |
 | `onDayNumberClick` | A day number | `'yyyy-MM-dd'` string | All |
 | `onDayStringClick` | A weekday name | `'yyyy-MM-dd'` string, or `currentDate` in day views | All |
-| `onHourClick` | An hour label | Hour number or `DateInfo`, see below | `WEEK_TIME`, `DAY`, `DAY_REVERSE`, `WEEK_IN_PLACE`, `DAY_IN_PLACE` |
+| `onHourClick` | An hour label | Hour number or `DateInfo`, see below | Hour views |
 | `onColorDotClick` | A color dot or a legend entry | The [color dot](/color-dots) | All |
-| `setCurrentDate` | Previous, next or "Today" | `'yyyy-MM-dd'` string | All |
+| `onMoreClick` | "+N more" | `(date, items, event)` | `MONTH` |
+| `onViewChange` | A button of the view switcher | The view name | All |
+| `setCurrentDate` | "Today", previous or next | `'yyyy-MM-dd'` string | All |
 
-All callbacks are optional. Each one has the signature `(value, event) => void`.
+The hour views are `WEEK_TIME`, `DAY`, `DAY_REVERSE`, `WEEK_IN_PLACE` and
+`DAY_IN_PLACE`. All callbacks are optional.
 
 ## `onItemClick`
 
@@ -38,18 +41,12 @@ All callbacks are optional. Each one has the signature `(value, event) => void`.
 />
 ```
 
-`item` contains all the fields you passed in `data`, plus a few the calendar adds while
-laying items out, such as `isStart`, `length`, `startMinute` and `endMinute`. Use your
-own fields, like `id`, and ignore the rest.
+`item` is the object you passed in `data`, unchanged. Every item calls it, also items
+drawn by `renderItem` or `renderHeaderItem` and items in the "+N more" list. Items
+are focusable, and Enter or Space clicks them.
 
 The click does not bubble to the cell underneath, so clicking an item never also fires
 `onCellClick`.
-
-<Callout type="info">
-  Items in the row above the timeline, which are longer than 24 hours, call
-  `onItemClick` only when they use the default rendering. If you pass
-  `renderHeaderItem`, handle clicks inside your own element.
-</Callout>
 
 ## `onCellClick` and `onCellHeaderClick`
 
@@ -59,21 +56,20 @@ creating an item where the user clicked:
 ```jsx
 <Calendar
   onCellClick={({ timeDate }) => {
-    // 'yyyy-MM-dd' in MONTH and WEEK, 'yyyy-MM-dd HH:mm:ss' in hour-based views
+    // 'yyyy-MM-dd' in MONTH and WEEK, 'yyyy-MM-dd HH:mm:ss' in the hour views
     const start = new Date(timeDate.replace(' ', 'T'));
     createEvent(start);
   }}
 />
 ```
 
-`onCellHeaderClick` fires for the strip at the top of a day column in the hour-based
-views. In `MONTH` and `WEEK` that area belongs to the cell, so `onCellClick` fires
-instead.
+`onCellHeaderClick` fires for the day headers of the hour views and for the all-day row
+of `WEEK_TIME` and `DAY`. Its `DateInfo` has `hour: 0`. In `MONTH` and `WEEK` the top
+of a day belongs to the cell, so `onCellClick` fires instead.
 
 ## `onHourClick`
 
-The hour labels on the left of the timeline are clickable. The first argument depends
-on the view:
+The hour labels are clickable. The first argument depends on the view:
 
 - `WEEK_TIME` and `WEEK_IN_PLACE` pass the hour as a number from `0` to `23`.
 - `DAY`, `DAY_REVERSE` and `DAY_IN_PLACE` pass a `DateInfo` with `hour` set.
@@ -89,59 +85,79 @@ on the view:
 
 ## `onDayNumberClick` and `onDayStringClick`
 
-Both receive the date of the clicked day. A typical pattern is to drill down from a
-month or week into that day:
+Both receive the date of the clicked day as `'yyyy-MM-dd'`. A typical pattern is to
+drill down from a month or week into that day:
 
 ```jsx
 const [view, setView] = useState('MONTH');
-const [currentDate, setCurrentDate] = useState('2025-06-02');
+const [date, setDate] = useState('2025-06-02');
 
 <Calendar
   currentView={view}
-  currentDate={currentDate}
-  setCurrentDate={setCurrentDate}
+  onViewChange={setView}
+  currentDate={date}
+  setCurrentDate={setDate}
   onDayNumberClick={(day) => {
-    setCurrentDate(day);
+    setDate(day);
     setView('DAY');
   }}
 />;
 ```
 
-In the day views the weekday name refers to the day already shown, so
-`onDayStringClick` passes `currentDate` back as you provided it.
+In `MONTH` and `WEEK`, `onDayStringClick` receives that weekday in the week of
+`currentDate`. In the day views the weekday name refers to the day already shown, so it
+passes `currentDate` back as you provided it, which can be a `Date`.
+
+## "+N more" and `onMoreClick`
+
+In `MONTH`, a day with more items than `dayMaxItems` ends with "+N more". By default it
+opens a list of that day's items next to the link; Escape, the close button or a click
+outside closes it. Pass `onMoreClick` to handle it yourself instead, for example to
+open the day:
+
+```jsx
+<Calendar
+  onMoreClick={(date, items, event) => {
+    setDate(date);
+    setView('DAY');
+  }}
+/>
+```
+
+`date` is a `Date` at local midnight and `items` are all your items on that day.
 
 ## The `DateInfo` object
 
 ```ts
 interface DateInfo {
   date: string;          // 'yyyy-MM-dd'
-  day: number;           // day of the month
+  day: number;           // day of the month, 1-31
   month: number;         // 0-11
   year: number;
   isCurrentDay: boolean; // true for today
-  isCurrentMonth?: boolean;
-  hour?: number;         // 0-23 in hour-based views
+  isCurrentMonth?: boolean; // MONTH and WEEK only
+  hour?: number;         // 0-23 in hour cells
   timeDate: string;      // local key: 'yyyy-MM-dd' or 'yyyy-MM-dd HH:mm:ss'
-  timeDateUTC: string;   // the same moment as an ISO string
+  timeDateUTC: string;   // the start of the cell as an ISO string
 }
 ```
 
 `timeDate` is the same key that [`cellDisplayMode`](/cell-display-mode) uses, so you can
-store it directly in `inactiveCells`.
-
-<Callout type="warning">
-  In `MONTH` and `WEEK`, `timeDate` is a plain date and `timeDateUTC` is midnight
-  **UTC** of that date, not local midnight. Build local dates from `timeDate` instead.
-</Callout>
+store it directly in `inactiveCells`. `timeDateUTC` is the local start of the cell,
+local midnight for whole days, written as an ISO string in UTC.
 
 ## Navigation
 
-`currentDate` decides which period is shown. The navigation steps by a month in
-`MONTH`, a week in the week views and a day in the day views.
+`currentDate` decides which period is shown: a `'yyyy-MM-dd'` string or a `Date`,
+today by default. The navigation steps by a month in `MONTH`, a week in the week views
+and a day in the day views.
 
-- **Built-in navigation**: pass `setCurrentDate`. The calendar shows previous, next and
-  "Today" buttons and calls `setCurrentDate` with the new date as `'yyyy-MM-dd'`.
-- **Your own navigation**: leave `setCurrentDate` out. The buttons disappear and you
+- **Built-in navigation**: pass `setCurrentDate`. The toolbar shows "Today", previous
+  and next, and calls `setCurrentDate` with the new date as `'yyyy-MM-dd'`.
+- **Your own toolbar**: pass `renderNavigation`. It receives the title and
+  `goToToday`, `goToPrevious` and `goToNext`, which call `setCurrentDate` for you. See
+  [Custom rendering](/custom-rendering#rendernavigation).
+- **No toolbar**: leave out `setCurrentDate`, `onViewChange` and `renderNavigation`, and
   change `currentDate` from your own controls.
 
 ```jsx
@@ -154,13 +170,18 @@ function MyCalendar({ events }) {
     <>
       <div className="toolbar">
         <button onClick={() => setDate((d) => subMonths(d, 1))}>Previous</button>
-        <strong>{format(date, 'MMMM yyyy')}</strong>
+        <strong>{format(date, 'LLLL yyyy')}</strong>
         <button onClick={() => setDate((d) => addMonths(d, 1))}>Next</button>
       </div>
-      <Calendar data={events} currentView="MONTH" currentDate={date} activeTimeDateField="startTime-endTime" />
+      <div style={{ height: 600 }}>
+        <Calendar data={events} activeTimeDateField="start-end" currentDate={date} />
+      </div>
     </>
   );
 }
 ```
 
-`currentDate` accepts a `'yyyy-MM-dd'` string or a `Date`, and defaults to today.
+<Callout type="info">
+  The calendar never changes `currentDate` or `currentView` on its own. It asks through
+  `setCurrentDate` and `onViewChange`, and you decide.
+</Callout>
