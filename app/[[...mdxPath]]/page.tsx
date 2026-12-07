@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { generateStaticParamsFor, importPage } from 'nextra/pages';
+import { HOME_TITLE, OG_IMAGE, SITE_NAME } from '../../lib/docs';
 import { useMDXComponents as getMDXComponents } from '../../mdx-components';
 
 export const generateStaticParams = generateStaticParamsFor('mdxPath');
@@ -11,20 +12,18 @@ type PageProps = Readonly<{
 export async function generateMetadata(props: PageProps): Promise<Metadata> {
   const params = await props.params;
   const { metadata } = await importPage(params.mdxPath);
-  const url = `/${params.mdxPath?.join('/') ?? ''}`;
+  const slug = params.mdxPath?.join('/');
+  const url = `/${slug ?? ''}`;
+  const title = slug ? `${metadata.title} – ${SITE_NAME}` : HOME_TITLE;
   const description = metadata.description ?? undefined;
   return {
     ...metadata,
-    alternates: { canonical: url },
+    title: { absolute: title },
+    // The Markdown version is for AI agents; see app/md/[slug].
+    alternates: { canonical: url, types: { 'text/markdown': `/${slug ?? 'index'}.md` } },
     // Page-level Open Graph replaces the root one, so repeat the shared fields.
-    openGraph: {
-      type: 'website',
-      siteName: 'React Lightweight Calendar',
-      url,
-      description,
-      images: [{ url: '/og.png', width: 1200, height: 630, alt: 'React Lightweight Calendar' }],
-    },
-    twitter: { card: 'summary_large_image', description },
+    openGraph: { type: 'website', siteName: SITE_NAME, url, title, description, images: [OG_IMAGE] },
+    twitter: { card: 'summary_large_image', title, description },
   };
 }
 

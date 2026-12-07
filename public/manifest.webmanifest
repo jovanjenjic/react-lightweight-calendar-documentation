@@ -1,6 +1,7 @@
 {
-    "name": "React-Lightweight-Calendar: The Ultimate React Calendar Component",
-    "short_name": "React-Lightweight-Calendar",
-    "description": "Discover react-lightweight-calendar, our React Calendar Component! A lightweight, customizable tool for integrating schedules, events, and more into your React applications. Perfect for creating tailored calendar solutions with TypeScript. Learn more about our powerful React calendar now!",
-    "start_url": "/"
-  }
+  "name": "React Lightweight Calendar",
+  "short_name": "RL Calendar",
+  "description": "A lightweight, customizable React calendar component with month, week, day and timeline views for events, bookings and schedules.",
+  "start_url": "/",
+  "icons": [{ "src": "/favicon.png", "sizes": "64x64", "type": "image/png" }]
+}

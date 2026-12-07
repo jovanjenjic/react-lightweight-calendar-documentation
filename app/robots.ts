@@ -1,10 +1,11 @@
 import type { MetadataRoute } from 'next';
+import { SITE_URL } from '../lib/docs';
 
 export const dynamic = 'force-static';
 
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: { userAgent: '*', allow: '/' },
-    sitemap: 'https://calendar-react.com/sitemap.xml',
+    sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }

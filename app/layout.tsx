@@ -4,23 +4,19 @@ import { Footer, Layout, Navbar } from 'nextra-theme-docs';
 import { Banner, Head } from 'nextra/components';
 import { getPageMap } from 'nextra/page-map';
 import type { ReactNode } from 'react';
+import { DESCRIPTION, OG_IMAGE, SITE_NAME, SITE_URL } from '../lib/docs';
 import 'nextra-theme-docs/style.css';
 import './globals.css';
 import './examples.css';
 
-const SITE_URL = 'https://calendar-react.com';
-const DESCRIPTION =
-  'A lightweight, customizable React calendar component with month, week, day and timeline views. ' +
-  'Show events, bookings, reservations or any entity with ISO 8601 dates. TypeScript, React 18 and 19.';
-
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'React Lightweight Calendar',
-    template: '%s – React Lightweight Calendar',
+    default: SITE_NAME,
+    template: `%s – ${SITE_NAME}`,
   },
   description: DESCRIPTION,
-  applicationName: 'React Lightweight Calendar',
+  applicationName: SITE_NAME,
   keywords: [
     'react calendar',
     'react calendar component',
@@ -33,14 +29,43 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     type: 'website',
-    siteName: 'React Lightweight Calendar',
+    siteName: SITE_NAME,
     url: SITE_URL,
     description: DESCRIPTION,
-    images: [{ url: '/og.png', width: 1200, height: 630, alt: 'React Lightweight Calendar' }],
+    images: [OG_IMAGE],
   },
   twitter: { card: 'summary_large_image' },
   icons: { icon: '/favicon.png', apple: '/favicon.png' },
   manifest: '/manifest.webmanifest',
+};
+
+// What the site and the library are, for search engines (https://schema.org).
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      name: SITE_NAME,
+      url: SITE_URL,
+      description: DESCRIPTION,
+      inLanguage: 'en',
+    },
+    {
+      '@type': 'SoftwareSourceCode',
+      name: 'react-lightweight-calendar',
+      description: DESCRIPTION,
+      url: SITE_URL,
+      codeRepository: 'https://github.com/jovanjenjic/react-lightweight-calendar',
+      programmingLanguage: 'TypeScript',
+      runtimePlatform: 'React',
+      license: 'https://opensource.org/licenses/MIT',
+      author: { '@type': 'Person', name: 'Jovan Jenjić', url: 'https://github.com/jovanjenjic' },
+      sameAs: [
+        'https://www.npmjs.com/package/react-lightweight-calendar',
+        'https://github.com/jovanjenjic/react-lightweight-calendar',
+      ],
+    },
+  ],
 };
 
 const GA_ID = process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS;
@@ -77,6 +102,11 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html lang="en" dir="ltr" suppressHydrationWarning>
       <Head />
       <body>
+        <script
+          type="application/ld+json"
+          // `<` is escaped so the JSON cannot close the script tag.
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
+        />
         <Layout
           banner={banner}
           navbar={navbar}

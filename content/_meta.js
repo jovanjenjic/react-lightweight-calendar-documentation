@@ -10,7 +10,7 @@ export default {
   localization: 'Localization & formats',
   'cell-display-mode': 'Collapsing cells',
   'color-dots': 'Color dots',
-  customStyling: 'Styling & theming',
+  styling: 'Styling & theming',
   '-- reference': { type: 'separator', title: 'Reference' },
   props: 'Props',
   types: 'TypeScript',

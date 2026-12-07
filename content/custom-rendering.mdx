@@ -1,6 +1,6 @@
 ---
 title: Custom rendering
-description: Replace any part of react-lightweight-calendar with your own components, items, all-day bars, tooltips, the toolbar, day headers, weekday names, day numbers, hour labels, "+N more", cell and hour cell content, color dots and the legend.
+description: Replace any part of react-lightweight-calendar with your own React components, from items and the toolbar to day headers, hour labels, cells and tooltips.
 ---
 
 import { Callout } from 'nextra/components';
@@ -31,7 +31,7 @@ has a render prop, and what it returns fills that part's place.
 Two parts have no render prop: the "+N more" list, which
 [`onMoreClick`](/interactions#n-more-and-onmoreclick) replaces with your own, and the current-time line,
 colored with `--rlc-now-color`. Every part can also be styled through its
-[class names](/customStyling#class-names).
+[class names](/styling#class-names).
 
 Toggle some of them below to compare with the defaults.
 
