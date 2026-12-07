@@ -89,7 +89,7 @@ Variables you set win in both themes.
 | `--rlc-hour-height` | `48px` | An hour in the timelines |
 | `--rlc-gutter-width` | `56px` | The hour column |
 | `--rlc-item-height` | `22px` | Items in month, week and all-day rows |
-| `--rlc-month-row-height` | `7.5em` | Minimum height of a week in `MONTH` |
+| `--rlc-month-row-height` | `7.5em` | Minimum height of a week in `MONTH`, lower with `dayMaxItems="auto"` |
 | `--rlc-hour-width` | `88px` | An hour in `DAY_REVERSE` |
 
 On narrow calendars the layout tightens on its own: the hour column, items and month
@@ -112,8 +112,10 @@ The calendar inherits the font of its parent. To use another one, set
 
 ## Size
 
-The calendar fills its parent's height. Give the parent a height and the hour views
-scroll inside it; without one, the calendar takes the height of its content.
+The calendar fills its parent's height. Give the parent a `height`, or give one to the
+calendar through `style`; a `max-height` alone is not enough. What does not fit scrolls
+inside the calendar, and `MONTH` with `dayMaxItems="auto"` shrinks its weeks instead.
+Without a height, the calendar takes the height of its content.
 
 ```jsx
 <div style={{ height: 640 }}>

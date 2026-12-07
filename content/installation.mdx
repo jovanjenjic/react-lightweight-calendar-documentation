@@ -82,8 +82,10 @@ export default function EventsCalendar() {
 
 ### Give it a height
 
-The calendar fills its parent. With a height, the hour views scroll inside it; without
-one, the calendar takes the height of its content.
+The calendar fills its parent: give the parent a `height`, or give one to the calendar
+through `style`. A `max-height` alone is not enough. What does not fit scrolls inside
+the calendar, and `MONTH` with `dayMaxItems="auto"` shrinks its weeks instead. Without a
+height, the calendar takes the height of its content.
 
 ### Navigate
 
