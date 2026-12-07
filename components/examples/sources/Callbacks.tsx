@@ -1,35 +1,66 @@
 'use client';
 
+import { format } from 'date-fns';
 import { useState } from 'react';
 import Calendar, {
   toDateKey,
   type CalendarView,
 } from 'react-lightweight-calendar';
-import { COLORS, createEvents } from './data';
+import { COLORS, createEvents, type Event } from './data';
+
+/** One call of a callback: its signature and the values it received. */
+interface Call {
+  id: string;
+  signature: string;
+  args: Record<string, unknown>;
+}
+
+/** A value as JavaScript-like text, with dates in local time. */
+function show(value: unknown, indent = ''): string {
+  const inner = `${indent}  `;
+  if (value instanceof Date)
+    return `Date(${format(value, 'yyyy-MM-dd HH:mm')})`;
+  if (Array.isArray(value)) {
+    if (!value.length) return '[]';
+    const entries = value.map((entry) => inner + show(entry, inner));
+    return `[\n${entries.join(',\n')}\n${indent}]`;
+  }
+  if (value && typeof value === 'object') {
+    const fields = Object.entries(value).map(
+      ([key, field]) => `${inner}${key}: ${show(field, inner)}`,
+    );
+    return fields.length ? `{\n${fields.join(',\n')}\n${indent}}` : '{}';
+  }
+  return JSON.stringify(value) ?? String(value);
+}
 
 export default function Callbacks() {
   const [events] = useState(createEvents);
   const [view, setView] = useState<CalendarView>('WEEK_TIME');
   const [date, setDate] = useState<string | Date>(new Date());
-  const [log, setLog] = useState<string[]>([]);
-  const print = (entry: string) =>
-    setLog((list) => [entry, ...list].slice(0, 6));
+  const [calls, setCalls] = useState<Call[]>([]);
+
+  // `event`, the React mouse event, is left out of the log.
+  const record = (signature: string, args: Record<string, unknown>) =>
+    setCalls((list) =>
+      [{ id: crypto.randomUUID(), signature, args }, ...list].slice(0, 5),
+    );
 
   return (
     <>
       <div style={{ height: 520 }}>
-        <Calendar
+        <Calendar<Event>
           data={events}
           activeTimeDateField="start-end"
           currentView={view}
           onViewChange={(next) => {
-            print(`onViewChange("${next}")`);
+            record('onViewChange(view)', { view: next });
             setView(next);
           }}
           views={['MONTH', 'WEEK_TIME', 'DAY', 'WEEK_IN_PLACE']}
           currentDate={date}
           setCurrentDate={(next) => {
-            print(`setCurrentDate("${next}")`);
+            record('setCurrentDate(date)', { date: next });
             setDate(next);
           }}
           dayMaxItems={2}
@@ -40,47 +71,58 @@ export default function Callbacks() {
               date: toDateKey(new Date()),
             },
           ]}
-          onItemClick={(item) =>
-            print(`onItemClick({ title: "${item.title}" })`)
+          onItemClick={(item, event, info) =>
+            record('onItemClick(item, event, info)', { item, info })
           }
-          onCellClick={(info) =>
-            print(`onCellClick({ timeDate: "${info.timeDate}" })`)
+          onCellClick={(cell) => record('onCellClick(cell, event)', { cell })}
+          onCellHeaderClick={(cell) =>
+            record('onCellHeaderClick(cell, event)', { cell })
           }
-          onCellHeaderClick={(info) =>
-            print(`onCellHeaderClick({ date: "${info.date}" })`)
+          onDayNumberClick={(day, event, cell) =>
+            record('onDayNumberClick(day, event, cell)', { day, cell })
           }
-          onDayNumberClick={(day) => print(`onDayNumberClick("${day}")`)}
-          onDayStringClick={(day) => print(`onDayStringClick("${day}")`)}
+          onDayStringClick={(day, event, cell) =>
+            record('onDayStringClick(day, event, cell)', { day, cell })
+          }
           onHourClick={(value) =>
-            print(
-              `onHourClick(${typeof value === 'number' ? value : `"${value.timeDate}"`})`,
-            )
+            record('onHourClick(value, event)', { value })
           }
           onColorDotClick={(dot) =>
-            print(`onColorDotClick({ text: "${dot.text}" })`)
+            record('onColorDotClick(dot, event)', { dot })
           }
           onMoreClick={(day, items) =>
-            print(`onMoreClick("${toDateKey(day)}", ${items.length} items)`)
+            record('onMoreClick(date, items, event)', { date: day, items })
           }
         />
       </div>
 
-      <ol
-        style={{
-          minHeight: 140,
-          margin: '12px 0 0',
-          fontFamily: 'monospace',
-          fontSize: 13,
-        }}
-      >
-        {log.length ? (
-          log.map((entry, i) => <li key={`${i}-${entry}`}>{entry}</li>)
-        ) : (
-          <li>
-            Click items, slots, day names, day numbers, hours or the red dot.
-          </li>
+      <div style={{ marginTop: 12, fontFamily: 'monospace', fontSize: 13 }}>
+        {calls.length === 0 && (
+          <p>
+            Click items, slots, day names, day numbers, hours, "+N more" or the
+            red dot.
+          </p>
         )}
-      </ol>
+        {calls.map((call, i) => (
+          <details key={call.id} open={i === 0} style={{ marginBottom: 8 }}>
+            <summary style={{ cursor: 'pointer' }}>{call.signature}</summary>
+            <pre
+              style={{
+                maxHeight: 320,
+                overflow: 'auto',
+                margin: '6px 0 0',
+                padding: 12,
+                borderRadius: 8,
+                background: 'rgb(127 127 127 / 0.1)',
+              }}
+            >
+              {Object.entries(call.args)
+                .map(([name, value]) => `${name}: ${show(value)}`)
+                .join('\n')}
+            </pre>
+          </details>
+        ))}
+      </div>
     </>
   );
 }

@@ -4,7 +4,7 @@ import { addHours, setHours } from 'date-fns';
 import { useState } from 'react';
 import Calendar, {
   type CalendarView,
-  type DateInfo,
+  type CellInfo,
 } from 'react-lightweight-calendar';
 import { COLORS, createEvents, type Event } from './data';
 
@@ -17,8 +17,7 @@ export default function CreateAndEdit() {
 
   // A click on an empty slot creates a one-hour event there. Day cells of the
   // month have no hour, so those events start at 9:00.
-  const create = ({ timeDateUTC, hour }: DateInfo) => {
-    const cellStart = new Date(timeDateUTC);
+  const create = ({ start: cellStart, hour }: CellInfo<Event>) => {
     const start = hour === undefined ? setHours(cellStart, 9) : cellStart;
     const event: Event = {
       id: crypto.randomUUID(),

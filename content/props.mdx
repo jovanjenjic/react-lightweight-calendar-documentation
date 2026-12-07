@@ -75,9 +75,11 @@ See [Localization & formats](/localization).
 | `renderNavigation` | The toolbar | `{ title, currentDate, view, range, goToToday, goToPrevious, goToNext, canNavigate, views, onViewChange, labels }` |
 | `renderDayHeader` | Column headers of the hour views | `{ date, dateInfo, weekdayLabel, dayNumber, isToday, view, colorDot, onWeekdayClick, onDayNumberClick }` |
 | `renderDayNumber` | Day numbers in `MONTH` and `WEEK` | `{ date, dateInfo, dayNumber, isToday, isCurrentMonth, colorDot }` |
+| `renderWeekday` | Weekday names above `MONTH` and `WEEK` | `{ date, weekdayLabel }` |
 | `renderHourLabel` | Hour labels | `{ hour, label, view }` |
 | `renderMoreLink` | "+N more" | `{ count, date, items }` |
 | `renderCellContent` | Extra content in `MONTH` and `WEEK` cells | `{ date, dateInfo, items, isToday, isCurrentMonth }` |
+| `renderSlotContent` | Extra content in the hour cells of the hour views | `(cell)`, a [`CellInfo`](/interactions#the-cellinfo-object) |
 | `renderColorDot` | A color dot | `(dot)` |
 | `renderLegend` | The legend | `(dots)` |
 
@@ -87,14 +89,15 @@ Every render prop returns any React node. See [Custom rendering](/custom-renderi
 
 | Prop | Receives | Fires on |
 | --- | --- | --- |
-| `onItemClick` | `(item, event)` | An item, with your original object |
-| `onCellClick` | `(dateInfo, event)` | An empty cell or hour slot |
-| `onCellHeaderClick` | `(dateInfo, event)` | A day header or the all-day row of the hour views |
-| `onDayNumberClick` | `('yyyy-MM-dd', event)` | A day number |
-| `onDayStringClick` | `('yyyy-MM-dd', event)` | A weekday name; in day views it receives `currentDate` as given |
+| `onItemClick` | `(item, event, info)` | An item: your original object and the clicked piece |
+| `onCellClick` | `(cell, event)` | A cell or hour slot, outside its items |
+| `onCellHeaderClick` | `(cell, event)` | A day header or the all-day row of the hour views |
+| `onDayNumberClick` | `('yyyy-MM-dd', event, cell)` | A day number |
+| `onDayStringClick` | `('yyyy-MM-dd', event, cell)` | A weekday name; in day views it receives `currentDate` as given |
 | `onHourClick` | `(hour, event)` or `(dateInfo, event)` | An hour label: the hour in week views, a `DateInfo` in day views |
 | `onColorDotClick` | `(dot, event)` | A color dot or a legend entry |
 | `onMoreClick` | `(date, items, event)` | "+N more"; without it, a list of the day opens |
 
-See [Interactions & callbacks](/interactions) for a live log of what each one receives,
-and [`DateInfo`](/interactions#the-dateinfo-object) for its fields.
+`cell` is a [`CellInfo`](/interactions#the-cellinfo-object) with the cell's dates and
+`items`. See [Interactions & callbacks](/interactions) for what each callback
+receives.

@@ -55,6 +55,17 @@ export function Schedule({
 
 TypeScript usually infers `T` from `data`, so `<Event>` is often optional.
 
+Callbacks written inline get their types from `data` too. To write one on its own,
+take its type from `CalendarProps`:
+
+```tsx
+import type { CalendarProps } from 'react-lightweight-calendar';
+
+const onCellClick: CalendarProps<Event>['onCellClick'] = (cell, event) => {
+  console.log(cell.start, cell.items); // items: Event[]
+};
+```
+
 <Callout type="info">
   `setCurrentDate` is typed `(date: string | Date) => void`, so keep the date in
   `useState<string | Date>`. A `useState<string>` setter is not accepted, although the
@@ -70,24 +81,17 @@ TypeScript usually infers `T` from `data`, so `<Event>` is often optional.
 | `CalendarView` | `'MONTH' \| 'WEEK' \| 'WEEK_TIME' \| 'DAY' \| 'DAY_REVERSE' \| 'WEEK_IN_PLACE' \| 'DAY_IN_PLACE'` |
 | `CalendarTheme` | `'light' \| 'dark' \| 'auto'` |
 | `WeekDay` | `0 \| 1 \| 2 \| 3 \| 4 \| 5 \| 6` |
-| `DateInfo` | What cell callbacks receive; see [Interactions](/interactions#the-dateinfo-object). |
+| `CellInfo<T>` | A `DateInfo` with the cell's `start`, `end` and `items`; see [Interactions](/interactions#the-cellinfo-object). |
+| `DateInfo` | The date fields of a cell; see [Interactions](/interactions#the-dateinfo-object). |
 | `ColorDot` | `{ color, text, date }` plus your own fields. |
 | `TimeFormat` | `{ day?, narrowDay?, hour?, monthYear?, time? }` |
 | `CalendarLabels`, `ResolvedLabels` | The `labels` prop, and the same with every text filled in. |
 | `CellDisplayMode`, `CellDisplayModeConfig`, `CellDisplayState` | `cellDisplayMode`, one view's entry, and its `state` as a string. |
 | `ItemRenderInfo`, `HeaderItemExtras` | The `info` argument of the item renderers. |
-| `NavigationRenderProps`, `DayHeaderRenderProps`, `DayNumberRenderProps`, `HourLabelRenderProps`, `MoreLinkRenderProps<T>`, `CellContentRenderProps<T>` | The arguments of the other render props. |
+| `NavigationRenderProps`, `DayHeaderRenderProps`, `DayNumberRenderProps`, `WeekdayRenderProps`, `HourLabelRenderProps`, `MoreLinkRenderProps<T>`, `CellContentRenderProps<T>` | The arguments of the other render props. |
 
 The helpers export their own types too, such as `ViewRange`, `NormalizedItem`,
 `TimeGridSegment`, `DayRowLayout` and `HorizontalSegment`.
-
-```tsx
-import type { CalendarProps, DateInfo } from 'react-lightweight-calendar';
-
-const onCellClick: CalendarProps['onCellClick'] = (info: DateInfo) => {
-  console.log(info.timeDate);
-};
-```
 
 ## Enums
 

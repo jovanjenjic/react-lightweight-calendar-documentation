@@ -14,6 +14,8 @@ export default function CustomRenderingDemo() {
   const [customItem, setCustomItem] = useState(true);
   const [customText, setCustomText] = useState(false);
   const [customHeader, setCustomHeader] = useState(true);
+  const [customSlots, setCustomSlots] = useState(false);
+  const [customWeekdays, setCustomWeekdays] = useState(false);
 
   return (
     <DemoFrame
@@ -32,12 +34,15 @@ export default function CustomRenderingDemo() {
           <Toggle label="renderItem" checked={customItem} onChange={setCustomItem} />
           <Toggle label="renderItemText" checked={customText} onChange={setCustomText} />
           <Toggle label="renderHeaderItem" checked={customHeader} onChange={setCustomHeader} />
+          <Toggle label="renderSlotContent" checked={customSlots} onChange={setCustomSlots} />
+          <Toggle label="renderWeekday" checked={customWeekdays} onChange={setCustomWeekdays} />
         </>
       }
       footer={
         <span className="rlc-demo__muted">
           renderItem replaces the whole item; renderItemText only its content. renderItem wins when
-          both are set.
+          both are set. renderSlotContent grays out the hours outside 9:00–17:00 in Week time,
+          renderWeekday the weekday names in Month.
         </span>
       }
     >
@@ -90,6 +95,19 @@ export default function CustomRenderingDemo() {
                   {isFromNext && ' →'}
                 </div>
               )
+            : undefined
+        }
+        renderSlotContent={
+          customSlots
+            ? ({ hour }) =>
+                hour < 9 || hour >= 17 ? (
+                  <div style={{ height: '100%', background: 'rgb(127 127 127 / 0.12)' }} />
+                ) : null
+            : undefined
+        }
+        renderWeekday={
+          customWeekdays
+            ? ({ weekdayLabel }) => <strong style={{ fontSize: 12 }}>{weekdayLabel}</strong>
             : undefined
         }
       />

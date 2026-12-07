@@ -5,13 +5,17 @@ import Calendar from './Calendar';
 import { DemoFrame, EventLog, Segmented, VIEWS, useDemoState, type View } from './ui';
 
 type DateInfoLike = { timeDate?: string; date?: string; hour?: number };
+type CellLike = DateInfoLike & { items?: { title?: string }[] };
 
-const describeDateInfo = (value: DateInfoLike | number) =>
+const describeItems = (items: { title?: string }[]) =>
+  `[${items.map((item) => `"${item.title}"`).join(', ')}]`;
+
+const describeDateInfo = (value: CellLike | number) =>
   typeof value === 'number'
     ? `hour ${value}`
     : `{ timeDate: "${value.timeDate ?? value.date}"${
         value.hour !== undefined ? `, hour: ${value.hour}` : ''
-      } }`;
+      }${value.items ? `, items: ${describeItems(value.items)}` : ''} }`;
 
 const describeDay = (value: string | Date) =>
   typeof value === 'string' ? `"${value}"` : value.toDateString();
@@ -44,11 +48,17 @@ export default function CallbacksDemo() {
         }}
         activeTimeDateField="startTime-endTime"
         colorDots={[{ color: '#ef4444', text: 'Deadline', date: String(currentDate).slice(0, 10) }]}
-        onItemClick={(item) => push(`onItemClick({ id: "${item.id}", title: "${item.title}" })`)}
-        onCellClick={(value) => push(`onCellClick(${describeDateInfo(value)})`)}
-        onCellHeaderClick={(value) => push(`onCellHeaderClick(${describeDateInfo(value)})`)}
-        onDayNumberClick={(day) => push(`onDayNumberClick("${day}")`)}
-        onDayStringClick={(day) => push(`onDayStringClick(${describeDay(day)})`)}
+        onItemClick={(item, _event, info) =>
+          push(`onItemClick({ title: "${item.title}" }, event, { timeLabel: "${info.timeLabel}" })`)
+        }
+        onCellClick={(cell) => push(`onCellClick(${describeDateInfo(cell)})`)}
+        onCellHeaderClick={(cell) => push(`onCellHeaderClick(${describeDateInfo(cell)})`)}
+        onDayNumberClick={(day, _event, cell) =>
+          push(`onDayNumberClick("${day}", event, { items: ${describeItems(cell.items)} })`)
+        }
+        onDayStringClick={(day, _event, cell) =>
+          push(`onDayStringClick(${describeDay(day)}, event, { items: ${describeItems(cell.items)} })`)
+        }
         onHourClick={(value) => push(`onHourClick(${describeDateInfo(value)})`)}
         onColorDotClick={(dot) =>
           push(`onColorDotClick({ text: "${dot.text}", date: "${dot.date}" })`)

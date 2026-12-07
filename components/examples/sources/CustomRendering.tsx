@@ -95,6 +95,20 @@ export default function CustomRendering() {
           </button>
         )}
         renderHourLabel={({ hour }) => `${String(hour).padStart(2, '0')}h`}
+        // Weekday names above MONTH.
+        renderWeekday={({ weekdayLabel }) => (
+          <small style={{ textTransform: 'uppercase', fontWeight: 600 }}>
+            {weekdayLabel}
+          </small>
+        )}
+        // Hour cells, under the items: gray out the hours outside 9:00–17:00.
+        renderSlotContent={({ hour }) =>
+          hour < 9 || hour >= 17 ? (
+            <div
+              style={{ height: '100%', background: 'rgb(127 127 127 / 0.1)' }}
+            />
+          ) : null
+        }
       />
     </div>
   );
