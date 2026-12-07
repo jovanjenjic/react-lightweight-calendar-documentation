@@ -61,6 +61,7 @@ See [Localization & formats](/localization).
 | `showColorDotsLegend` | `boolean` | `true` | Shows the legend of the dot colors under the calendar. |
 | `cellDisplayMode` | `CellDisplayMode` | all expanded | Cells that show only their last item, per view. See [Collapsing cells](/cell-display-mode). |
 | `disableHoverEffect` | `boolean` | `false` | Turns off the hover highlight; `isHovered` is then always `false`. |
+| `disableTooltip` | `boolean` | `false` | Turns off the tooltip with the full text of items whose text is cut off. See [`renderTooltip`](/custom-rendering#rendertooltip). |
 
 ## Render props
 
@@ -70,6 +71,7 @@ See [Localization & formats](/localization).
 | `renderItemText` | The content of the default item | `(item, info)` |
 | `renderHeaderItem` | An item in the all-day row of `WEEK_TIME` and `DAY` | `(item, { gridColumn, isFromPrevious, isFromNext, ...info })` |
 | `renderHeaderItemText` | Its content | `(item, info)` |
+| `renderTooltip` | The tooltip of an item whose text is cut off | `(item, info)` |
 | `renderNavigation` | The toolbar | `{ title, currentDate, view, range, goToToday, goToPrevious, goToNext, canNavigate, views, onViewChange, labels }` |
 | `renderDayHeader` | Column headers of the hour views | `{ date, dateInfo, weekdayLabel, dayNumber, isToday, view, colorDot, onWeekdayClick, onDayNumberClick }` |
 | `renderDayNumber` | Day numbers in `MONTH` and `WEEK` | `{ date, dateInfo, dayNumber, isToday, isCurrentMonth, colorDot }` |
