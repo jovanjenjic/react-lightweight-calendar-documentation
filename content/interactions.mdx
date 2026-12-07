@@ -1,6 +1,6 @@
 ---
 title: Interactions & callbacks
-description: Every callback of react-lightweight-calendar, what it receives in each view, the DateInfo object, "+N more", the view switcher and how to control navigation.
+description: Every callback of react-lightweight-calendar, what it receives in each view, the CellInfo and DateInfo objects, "+N more", the view switcher and how to control navigation.
 ---
 
 import { Callout } from 'nextra/components';
@@ -8,35 +8,42 @@ import CallbacksDemo from '../components/demos/CallbacksDemo';
 
 # Interactions & callbacks
 
-The calendar reports clicks through callback props. Each one receives a value and the
-React mouse event. Click around below to see what each callback receives.
+The calendar reports clicks through callback props. Each one receives what was clicked,
+with your original items, and the React mouse event. Click around below to see what
+each callback receives; [Every callback](/examples#every-callback) shows all arguments
+in full.
 
 <CallbacksDemo />
 
 ## Callbacks at a glance
 
-| Callback | Fires when you click | First argument | Views |
+| Callback | Fires when you click | Arguments | Views |
 | --- | --- | --- | --- |
-| `onItemClick` | An item | Your original item | All |
-| `onCellClick` | An empty part of a cell or hour slot | [`DateInfo`](#the-dateinfo-object) | All |
-| `onCellHeaderClick` | A day header, or the all-day row | `DateInfo` | Hour views |
-| `onDayNumberClick` | A day number | `'yyyy-MM-dd'` string | All |
-| `onDayStringClick` | A weekday name | `'yyyy-MM-dd'` string, or `currentDate` in day views | All |
-| `onHourClick` | An hour label | Hour number or `DateInfo`, see below | Hour views |
-| `onColorDotClick` | A color dot or a legend entry | The [color dot](/color-dots) | All |
+| `onItemClick` | An item | `(item, event, info)`: your original item and the clicked piece | All |
+| `onCellClick` | A cell or an hour slot, outside its items | `(cell, event)`, a [`CellInfo`](#the-cellinfo-object) | All |
+| `onCellHeaderClick` | A day header, or the all-day row | `(cell, event)`, a `CellInfo` for the whole day | Hour views |
+| `onDayNumberClick` | A day number | `('yyyy-MM-dd', event, cell)` | All |
+| `onDayStringClick` | A weekday name | `('yyyy-MM-dd', event, cell)`, or `currentDate` first in day views | All |
+| `onHourClick` | An hour label | `(hour, event)` or `(dateInfo, event)`, see below | Hour views |
+| `onColorDotClick` | A color dot or a legend entry | `(dot, event)`, the [color dot](/color-dots) | All |
 | `onMoreClick` | "+N more" | `(date, items, event)` | `MONTH` |
-| `onViewChange` | A button of the view switcher | The view name | All |
-| `setCurrentDate` | "Today", previous or next | `'yyyy-MM-dd'` string | All |
+| `onViewChange` | A button of the view switcher | `(view)`, the view name | All |
+| `setCurrentDate` | "Today", previous or next | `('yyyy-MM-dd')` | All |
 
 The hour views are `WEEK_TIME`, `DAY`, `DAY_REVERSE`, `WEEK_IN_PLACE` and
 `DAY_IN_PLACE`. All callbacks are optional.
+
+<Callout type="info">
+  `CellInfo` and the third arguments are new in version 3.1.0. Existing handlers keep
+  working.
+</Callout>
 
 ## `onItemClick`
 
 ```jsx
 <Calendar
-  onItemClick={(item, event) => {
-    openEditor(item.id);
+  onItemClick={(item, event, info) => {
+    openEditor(item.id, info.start);
   }}
 />
 ```
@@ -45,27 +52,35 @@ The hour views are `WEEK_TIME`, `DAY`, `DAY_REVERSE`, `WEEK_IN_PLACE` and
 drawn by `renderItem` or `renderHeaderItem` and items in the "+N more" list. Items
 are focusable, and Enter or Space clicks them.
 
+`info` describes the clicked piece, like the
+[`info`](/custom-rendering#the-info-argument) of the item renderers: the item's `start`
+and `end` as `Date` objects, the `view`, and `continuesBefore` and `continuesAfter` for
+items that span several days.
+
 The click does not bubble to the cell underneath, so clicking an item never also fires
 `onCellClick`.
 
 ## `onCellClick` and `onCellHeaderClick`
 
-Both receive a [`DateInfo`](#the-dateinfo-object) for the clicked cell. A common use is
-creating an item where the user clicked:
+Both receive a [`CellInfo`](#the-cellinfo-object): the cell's dates and the `items` in
+it. A common use is creating an item in an empty cell:
 
 ```jsx
 <Calendar
-  onCellClick={({ timeDate }) => {
-    // 'yyyy-MM-dd' in MONTH and WEEK, 'yyyy-MM-dd HH:mm:ss' in the hour views
-    const start = new Date(timeDate.replace(' ', 'T'));
-    createEvent(start);
+  onCellClick={({ start, end, items }) => {
+    if (items.length > 0) {
+      showList(items);
+    } else {
+      // An hour in the hour views, a whole day in MONTH and WEEK
+      createEvent({ start, end });
+    }
   }}
 />
 ```
 
 `onCellHeaderClick` fires for the day headers of the hour views and for the all-day row
-of `WEEK_TIME` and `DAY`. Its `DateInfo` has `hour: 0`. In `MONTH` and `WEEK` the top
-of a day belongs to the cell, so `onCellClick` fires instead.
+of `WEEK_TIME` and `DAY`, with the whole day and `hour: 0`. In `MONTH` and `WEEK` the
+top of a day belongs to the cell, so `onCellClick` fires instead.
 
 ## `onHourClick`
 
@@ -85,8 +100,9 @@ The hour labels are clickable. The first argument depends on the view:
 
 ## `onDayNumberClick` and `onDayStringClick`
 
-Both receive the date of the clicked day as `'yyyy-MM-dd'`. A typical pattern is to
-drill down from a month or week into that day:
+Both receive the day as `'yyyy-MM-dd'` and, third, its
+[`CellInfo`](#the-cellinfo-object). A typical pattern is to drill down from a month or
+week into that day:
 
 ```jsx
 const [view, setView] = useState('MONTH');
@@ -125,6 +141,22 @@ open the day:
 ```
 
 `date` is a `Date` at local midnight and `items` are all your items on that day.
+
+## The `CellInfo` object
+
+A [`DateInfo`](#the-dateinfo-object) plus the cell's period and your items in it:
+
+```ts
+interface CellInfo<T> extends DateInfo {
+  start: Date; // the start of the cell, local time
+  end: Date;   // exclusive: an hour after start, or the next midnight for days
+  items: T[];  // your original objects
+}
+```
+
+`items` are the items the clicked cell shows. For a whole day (a day cell, a day
+header, a day number or a weekday name) that is every item on the day, also those
+behind "+N more".
 
 ## The `DateInfo` object
 

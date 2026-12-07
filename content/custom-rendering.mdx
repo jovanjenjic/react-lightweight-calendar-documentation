@@ -1,6 +1,6 @@
 ---
 title: Custom rendering
-description: Replace any part of react-lightweight-calendar with your own components, items, all-day bars, tooltips, the toolbar, day headers, day numbers, hour labels, "+N more", cell content, color dots and the legend.
+description: Replace any part of react-lightweight-calendar with your own components, items, all-day bars, tooltips, the toolbar, day headers, weekday names, day numbers, hour labels, "+N more", cell and hour cell content, color dots and the legend.
 ---
 
 import { Callout } from 'nextra/components';
@@ -21,10 +21,17 @@ has a render prop, and what it returns fills that part's place.
 | [`renderNavigation`](#rendernavigation) | The toolbar | `{ title, goToToday, goToPrevious, goToNext, ... }` |
 | [`renderDayHeader`](#renderdayheader) | Column headers of the hour views | `{ date, weekdayLabel, dayNumber, isToday, ... }` |
 | [`renderDayNumber`](#renderdaynumber) | Day numbers in `MONTH` and `WEEK` | `{ date, dayNumber, isToday, isCurrentMonth, ... }` |
+| [`renderWeekday`](#renderweekday) | Weekday names above `MONTH` and `WEEK` | `{ date, weekdayLabel }` |
 | [`renderHourLabel`](#renderhourlabel) | Hour labels | `{ hour, label, view }` |
 | [`renderMoreLink`](#rendermorelink) | "+N more" | `{ count, date, items }` |
 | [`renderCellContent`](#rendercellcontent) | Extra content in `MONTH` and `WEEK` cells | `{ date, dateInfo, items, isToday, isCurrentMonth }` |
+| [`renderSlotContent`](#renderslotcontent) | Extra content in the hour cells of the hour views | `(cell)`, a [`CellInfo`](/interactions#the-cellinfo-object) |
 | [`renderColorDot`, `renderLegend`](#rendercolordot-and-renderlegend) | Color dots and their legend | `(dot)`, `(dots)` |
+
+Two parts have no render prop: the "+N more" list, which
+[`onMoreClick`](/interactions#n-more-and-onmoreclick) replaces with your own, and the current-time line,
+colored with `--rlc-now-color`. Every part can also be styled through its
+[class names](/customStyling#class-names).
 
 Toggle some of them below to compare with the defaults.
 
@@ -32,7 +39,8 @@ Toggle some of them below to compare with the defaults.
 
 ## The `info` argument
 
-The item renderers receive `info`, which describes the piece being drawn:
+The item renderers receive `info`, which describes the piece being drawn. `onItemClick`
+receives the same `info` for the piece that was clicked.
 
 | Field | Description |
 | --- | --- |
@@ -207,10 +215,33 @@ Replaces the day number at the top of `MONTH` and `WEEK` cells. It receives `dat
 `dateInfo`, `dayNumber`, `isToday`, `isCurrentMonth` and the day's `colorDot`. A click
 on it calls `onDayNumberClick`.
 
+```jsx
+<Calendar
+  renderDayNumber={({ dayNumber, isToday }) => (
+    <span className={isToday ? 'day day--today' : 'day'}>{dayNumber}</span>
+  )}
+/>
+```
+
+## `renderWeekday`
+
+Replaces the weekday names above `MONTH` and `WEEK`. It receives `date`, that weekday in
+the week of `currentDate`, and `weekdayLabel`, formatted with `timeDateFormat.day`. A
+click on it calls `onDayStringClick`. The hour views use
+[`renderDayHeader`](#renderdayheader) instead.
+
+```jsx
+<Calendar renderWeekday={({ weekdayLabel }) => <strong>{weekdayLabel}</strong>} />
+```
+
 ## `renderHourLabel`
 
 Replaces the hour labels of the hour views. It receives `hour` (0–23), `label`
 (formatted with `timeDateFormat.hour`) and `view`. A click on it calls `onHourClick`.
+
+```jsx
+<Calendar renderHourLabel={({ hour }) => `${String(hour).padStart(2, '0')}:00`} />
+```
 
 ## `renderMoreLink`
 
@@ -229,8 +260,34 @@ example a price or an availability marker. It receives `date`, `dateInfo`, the `
 of that day, `isToday` and `isCurrentMonth`. The
 [booking calendar example](/examples#booking-calendar) uses it.
 
+## `renderSlotContent`
+
+Adds content to the hour cells of `WEEK_TIME`, `DAY`, `DAY_REVERSE`, `WEEK_IN_PLACE` and
+`DAY_IN_PLACE`, under the items, for example working hours or prices. It receives the
+same [`CellInfo`](/interactions#the-cellinfo-object) as `onCellClick`: `start`, `end`,
+`hour`, which is always set here, and the cell's `items`. A click on it calls
+`onCellClick`.
+
+```jsx
+<Calendar
+  // Gray out the hours outside 9:00–17:00.
+  renderSlotContent={({ hour }) =>
+    hour < 9 || hour >= 17 ? (
+      <div style={{ height: '100%', background: 'rgb(0 0 0 / 0.05)' }} />
+    ) : null
+  }
+/>
+```
+
 ## `renderColorDot` and `renderLegend`
 
 `renderColorDot(dot)` replaces the content of a day's [color dot](/color-dots);
 clicking it still calls `onColorDotClick`. `renderLegend(dots)` replaces the legend
 under the calendar and receives every dot from `colorDots`.
+
+```jsx
+<Calendar
+  renderColorDot={(dot) => <span style={{ color: dot.color }}>★</span>}
+  renderLegend={(dots) => <small>{dots.length} marked days</small>}
+/>
+```

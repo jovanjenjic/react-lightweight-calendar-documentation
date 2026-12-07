@@ -61,8 +61,8 @@ the day. `'auto'` fits as many items as the cell height allows.
 ### Create and edit events
 
 Click an empty slot to add an event and an event to edit it. `onCellClick` receives a
-[`DateInfo`](/interactions#the-dateinfo-object) with the start of the clicked cell, and `Calendar<Event>`
-types the items in every callback.
+[`CellInfo`](/interactions#the-cellinfo-object) with the `start` of the clicked cell,
+and `Calendar<Event>` types the items in every callback.
 
 <Example name="CreateAndEdit" height={610} />
 
@@ -74,7 +74,8 @@ Day numbers and weekday names report their day; switch the view to show it.
 
 ### Every callback
 
-Each callback prints what it receives. Click items, empty slots, day names, day
+Each callback prints all its arguments except `event`, as your handler gets them.
+Dates are `Date` objects, shown in local time. Click items, empty slots, day names, day
 numbers, hour labels, "+N more" and the red dot.
 
 <Example name="Callbacks" height={680} />
@@ -97,8 +98,9 @@ calendar keeps doing the date math.
 
 ### Custom items and headers
 
-Render props replace any part: here the items, the all-day bars, the column headers and
-the hour labels. The calendar still lays everything out. See
+Render props replace any part: here the items, the all-day bars, the column headers,
+the hour labels, the weekday names of the month and the hour cells, grayed out outside
+working hours. The calendar still lays everything out. See
 [Custom rendering](/custom-rendering) for all of them.
 
 <Example name="CustomRendering" height={620} />
