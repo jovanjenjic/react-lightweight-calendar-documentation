@@ -1,6 +1,6 @@
 ---
 title: Custom rendering
-description: Replace any part of react-lightweight-calendar with your own components, items, all-day bars, the toolbar, day headers, day numbers, hour labels, "+N more", cell content, color dots and the legend.
+description: Replace any part of react-lightweight-calendar with your own components, items, all-day bars, tooltips, the toolbar, day headers, day numbers, hour labels, "+N more", cell content, color dots and the legend.
 ---
 
 import { Callout } from 'nextra/components';
@@ -17,6 +17,7 @@ has a render prop, and what it returns fills that part's place.
 | [`renderItemText`](#renderitemtext) | The content of the default item | `(item, info)` |
 | [`renderHeaderItem`](#renderheaderitem) | An item in the all-day row | `(item, extras)` |
 | [`renderHeaderItemText`](#renderheaderitemtext) | Its content | `(item, info)` |
+| [`renderTooltip`](#rendertooltip) | The tooltip of an item whose text is cut off | `(item, info)` |
 | [`renderNavigation`](#rendernavigation) | The toolbar | `{ title, goToToday, goToPrevious, goToNext, ... }` |
 | [`renderDayHeader`](#renderdayheader) | Column headers of the hour views | `{ date, weekdayLabel, dayNumber, isToday, ... }` |
 | [`renderDayNumber`](#renderdaynumber) | Day numbers in `MONTH` and `WEEK` | `{ date, dayNumber, isToday, isCurrentMonth, ... }` |
@@ -123,6 +124,36 @@ Keeps the default header item and replaces only its text.
 ```jsx
 <Calendar renderHeaderItemText={(item) => <span>🗓 {item.title}</span>} />
 ```
+
+## `renderTooltip`
+
+When an item's text does not fit, cut off with an ellipsis, wrapping out of a short
+item, or with its time hidden on a narrow screen, resting the pointer on the item or
+focusing it with the keyboard shows a tooltip with the full title and time. Items whose
+text fits show none, and touch, which has no hover, never does.
+
+`renderTooltip` sets the content of that tooltip, for example when your items keep
+their text in another field than `title`, or to add details. Return `null` for no
+tooltip on an item.
+
+```jsx
+<Calendar
+  renderTooltip={(item, info) => (
+    <>
+      <strong>{item.name}</strong>
+      <div>{info.timeLabel}</div>
+      <div>{item.location}</div>
+    </>
+  )}
+/>
+```
+
+`disableTooltip` turns the tooltip off, for example when `renderItem` brings its own.
+The tooltip is visual only: the item's accessible name already holds the full text.
+
+<Callout type="info">
+  Tooltips are new in version 3.1.0.
+</Callout>
 
 ## `renderNavigation`
 
