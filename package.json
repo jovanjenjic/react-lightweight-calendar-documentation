@@ -27,7 +27,7 @@
     "nextra-theme-docs": "^4.6.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-lightweight-calendar": "file:vendor/react-lightweight-calendar-bbd9f63.tgz",
+    "react-lightweight-calendar": "^3.1.0",
     "shiki": "^3.23.0"
   },
   "private": true,

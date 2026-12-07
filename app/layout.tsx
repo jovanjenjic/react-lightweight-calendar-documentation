@@ -71,11 +71,14 @@ const jsonLd = {
 const GA_ID = process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS;
 
 const banner = (
-  <Banner storageKey="rlc-v3-release">
-    Version 3.0 is out: a Google Calendar style layout, themes and render props for
-    every part.{' '}
-    <a href="/examples" style={{ textDecoration: 'underline' }}>
-      Try it in the playground →
+  <Banner storageKey="rlc-v3.1-release">
+    Version 3.1 is out: tooltips for cut-off items, richer callbacks and a month view
+    that fits any height.{' '}
+    <a
+      href="https://github.com/jovanjenjic/react-lightweight-calendar/blob/master/CHANGELOG.md#310"
+      style={{ textDecoration: 'underline' }}
+    >
+      What's new →
     </a>
   </Banner>
 );
