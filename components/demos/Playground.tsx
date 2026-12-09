@@ -124,12 +124,9 @@ export default function Playground() {
     setLastAction(`Deleted "${item.title}"`);
   };
 
-  // With resizing on, the grips show without hovering, also on touch screens.
-  const classes = ['rlc-demo--hero', uses('onItemResize') && 'rlc-demo--handles'];
-
   return (
     <DemoFrame
-      className={classes.filter(Boolean).join(' ')}
+      className="rlc-demo--hero"
       height={600}
       toolbar={
         <>

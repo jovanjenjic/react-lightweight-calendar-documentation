@@ -63,13 +63,14 @@ With `Calendar<Event>`, `item` and `updatedItem` are typed as `Event`. The type 
   grabbed one stays under the pointer. At least 15 minutes of an event stay on the
   day you drop it on, so it can run past midnight into the day before or after.
 - **In the month and week grids** events move by whole days and keep their time of day.
-- **Multi-day events** keep their length and the day you grabbed them by. Grab a
-  three-day conference by its last day, drop it on Friday, and it ends on Friday. A
-  move across weeks shows a piece in each week.
+- **Multi-day events** keep their length and the day you grabbed them by, in the month
+  and week grids and on the all-day row. Grab a three-day conference by its last day,
+  drop it on Friday, and it ends on Friday. A move across weeks shows a piece in each
+  week.
 - **Between the all-day row and the timeline**: a timed event dropped on the all-day
-  row becomes an all-day event of that day; an all-day event dropped on the timeline
-  becomes an hour long there. Events of 24 hours or more stay in the all-day row and
-  move by days.
+  row becomes an all-day event of that day. An event of the all-day row dropped on the
+  timeline becomes an hour long there: all-day events, and timed events of 24 hours or
+  more. That is how a long event gets shorter.
 - **In the views by hour** events move by whole hours, and in the horizontal day
   timeline along the line. All-day events do not move in the horizontal timeline,
   which shows a single day.
