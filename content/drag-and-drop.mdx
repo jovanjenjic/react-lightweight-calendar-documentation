@@ -1,0 +1,194 @@
+---
+title: Drag & drop
+description: Drag events to another day or time in react-lightweight-calendar, like in Google Calendar, and resize them by their bottom edge. A preview where they land, multi-day and all-day events, touch, and saving with onItemDrop and onItemResize.
+---
+
+import { Callout } from 'nextra/components';
+import { Example } from '../components/examples/Example';
+
+# Drag & drop
+
+Pass `onItemDrop` and events can be dragged to another day or time in every view, like
+in Google Calendar. While you drag, the event is drawn where it would land, with its new
+time, and the days it would cover are tinted. It stays faded in its place until you
+drop it. With `onItemResize`, events on the timelines can also be made longer or
+shorter by their bottom edge: see [Resizing](#resizing).
+
+<Example name="DragAndDrop" height={640} />
+
+<Callout type="info">
+  Drag and drop and resizing are new in version 3.2.0.
+</Callout>
+
+## Saving the move
+
+The calendar never changes your data. `onItemDrop` gives you the event and a moved copy
+of it, `updatedItem`; put the copy in its place. Until you do, the event stays where it
+was.
+
+```jsx
+const [events, setEvents] = useState(initialEvents);
+
+<Calendar
+  data={events}
+  activeTimeDateField="start-end"
+  onItemDrop={({ item, updatedItem }) =>
+    setEvents((list) => list.map((event) => (event === item ? updatedItem : event)))
+  }
+/>;
+```
+
+`updatedItem` is a copy with the date fields named in `activeTimeDateField` moved, each
+in the format it had: a `Date` stays a `Date`, a timestamp a timestamp, and a string
+keeps its form, such as `2025-06-02`, `2025-06-02T09:00:00Z` or `2025-06-02 09:00`. All
+your other fields are kept.
+
+## The `info` argument
+
+| Field | Type | |
+| --- | --- | --- |
+| `item` | `T` | Your original object. |
+| `updatedItem` | `T` | A copy with its dates moved, and `allDay` set when that changed. |
+| `start` | `Date` | The new start. |
+| `end` | `Date` | The new end, exclusive: for all-day events, the midnight after the last day. |
+| `allDay` | `boolean` | Dropped as an all-day event. |
+| `view` | `CalendarView` | The view it was dropped in. |
+
+With `Calendar<Event>`, `item` and `updatedItem` are typed as `Event`. The type of
+`info` is exported as `ItemDropInfo<T>`. `onItemResize` gets the same `info`.
+
+## How events move
+
+- **On the timelines** events move in steps of 15 minutes, and the point where you
+  grabbed one stays under the pointer. At least 15 minutes of an event stay on the
+  day you drop it on, so it can run past midnight into the day before or after.
+- **In the month and week grids** events move by whole days and keep their time of day.
+- **Multi-day events** keep their length and the day you grabbed them by. Grab a
+  three-day conference by its last day, drop it on Friday, and it ends on Friday. A
+  move across weeks shows a piece in each week.
+- **Between the all-day row and the timeline**: a timed event dropped on the all-day
+  row becomes an all-day event of that day; an all-day event dropped on the timeline
+  becomes an hour long there. Events of 24 hours or more stay in the all-day row and
+  move by days.
+- **In the views by hour** events move by whole hours, and in the horizontal day
+  timeline along the line. All-day events do not move in the horizontal timeline,
+  which shows a single day.
+- **From "+N more"**: events in the list of a busy day can be dragged out of it.
+
+The steps are exported as `DRAG_SNAP_MINUTES` (15) and `DROP_ITEM_MINUTES` (60).
+
+## Mouse, touch and keyboard
+
+- With a mouse or pen, a drag starts once the pointer moves a few pixels, so a click is
+  still a click. A drag never calls `onItemClick` or `onCellClick`.
+- On touch screens, press and hold an event to pick it up, then drag it. A quick swipe
+  scrolls as usual.
+- Escape cancels the drag and puts the event back.
+- Near the edge of a view that scrolls, such as the timelines, dragging scrolls it.
+
+## Choosing what can move
+
+`isItemDraggable` decides per event. Without it, every event can move.
+
+```jsx
+<Calendar
+  onItemDrop={save}
+  isItemDraggable={(event) => !event.locked && event.ownerId === currentUser.id}
+/>
+```
+
+## Resizing
+
+Pass `onItemResize` and timed events get a handle on their bottom edge, like in Google
+Calendar: point at the bottom of an event and the cursor becomes a resize arrow, with a
+small grip on the event. Drag it down to make the event longer, or up to make it
+shorter.
+
+```jsx
+const update = ({ item, updatedItem }) =>
+  setEvents((list) => list.map((event) => (event === item ? updatedItem : event)));
+
+<Calendar
+  data={events}
+  activeTimeDateField="start-end"
+  onItemDrop={update}
+  onItemResize={update}
+/>;
+```
+
+- **Where**: in `WEEK_TIME` and `DAY` by the bottom edge, and in `DAY_REVERSE` by the
+  right edge. The month and week grids and the views by hour show no length, so they
+  have no handle.
+- **Steps**: the end moves in steps of 15 minutes, on the day of the edge you grabbed,
+  within the visible hours. An event stays at least 15 minutes long, and one shorter
+  than a day stays shorter than a day, so it stays on the timeline.
+- **Only the end changes**: `updatedItem` has the new end field, in the format it had;
+  the start field is left exactly as it was.
+- **Which events**: timed events with an end field of their own. All-day events,
+  events without an end and events that end after `endHour` have no handle. An event
+  that runs past midnight has its handle on its last day.
+- Like a drag, a resize never counts as a click, Escape cancels it, and on touch
+  screens you press and hold the handle first.
+
+`isItemResizable` decides per event; without it, every timed event can be resized.
+Resizing works with or without `onItemDrop`.
+
+```jsx
+<Calendar onItemResize={save} isItemResizable={(event) => !event.locked} />
+```
+
+## Refusing a drop or saving to a server
+
+To refuse a drop or a resize, do not update your data: the event goes back. To save
+it, update your state at once and put the event back if the server says no:
+
+```jsx
+const onItemDrop = async ({ item, updatedItem, start }) => {
+  // No moving into the past.
+  if (start < new Date()) return;
+
+  setEvents((list) => list.map((event) => (event === item ? updatedItem : event)));
+  try {
+    await api.updateEvent(updatedItem.id, {
+      start: updatedItem.start,
+      end: updatedItem.end,
+    });
+  } catch {
+    setEvents((list) => list.map((event) => (event === updatedItem ? item : event)));
+  }
+};
+```
+
+## Styling
+
+While dragging, the root has `rlc--dragging`, the event in its place has
+`rlc-event--dragging`, and the copy where it would land has `rlc-event--preview`. The
+cells it would cover are tinted with the event's `bgColor`: `rlc-cell--drop` in the
+month and week, `rlc-timegrid__allday-cell--drop` in the all-day row and
+`rlc-inplace__cell--drop` in the views by hour. Events that can be dragged have
+`rlc-event--draggable`.
+
+While resizing, the root also has `rlc--resizing` and the event is hidden in its place,
+so only its new size shows. Events that can be resized have `rlc-event--resizable`, and
+their handle is `rlc-event__resize`.
+
+```css
+/* Hide the event in its place instead of fading it */
+.my-calendar .rlc-event--dragging {
+  opacity: 0;
+}
+
+/* An outline instead of a shadow where it lands */
+.my-calendar .rlc-event--preview {
+  box-shadow: none;
+  outline: 2px solid currentColor;
+}
+
+/* A taller handle on the week and day timelines, easier to catch */
+.my-calendar .rlc-timegrid .rlc-event__resize {
+  height: 12px;
+}
+```
+
+Custom `renderItem` and `renderHeaderItem` content is drawn in the preview too, with
+the new `start` and `end` in `info`.

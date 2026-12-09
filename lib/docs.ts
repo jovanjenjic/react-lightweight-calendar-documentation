@@ -5,10 +5,10 @@ import meta from '../content/_meta.js';
 export const SITE_URL = 'https://calendar-react.com';
 export const SITE_NAME = 'React Lightweight Calendar';
 export const DESCRIPTION =
-  'A lightweight, customizable React calendar component with month, week, day and timeline views. ' +
+  'A lightweight, customizable React calendar component with drag and drop, and month, week, day and timeline views. ' +
   'Show events, bookings, reservations or any entity with ISO 8601 dates. TypeScript, React 18 and 19.';
 /** The home page title: what people search for, not just the name. */
-export const HOME_TITLE = `${SITE_NAME} – React Event Calendar & Scheduler`;
+export const HOME_TITLE = `${SITE_NAME} – Drag & Drop React Event Calendar & Scheduler`;
 export const OG_IMAGE = { url: '/og.png', width: 1200, height: 630, alt: SITE_NAME };
 
 const CONTENT_DIR = join(process.cwd(), 'content');

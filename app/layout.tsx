@@ -22,6 +22,8 @@ export const metadata: Metadata = {
     'react calendar component',
     'react event calendar',
     'react scheduler',
+    'react drag and drop calendar',
+    'react calendar drag and drop',
     'react week view',
     'react timeline calendar',
     'typescript calendar',
@@ -71,11 +73,10 @@ const jsonLd = {
 const GA_ID = process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS;
 
 const banner = (
-  <Banner storageKey="rlc-v3.1-release">
-    Version 3.1 is out: tooltips for cut-off items, richer callbacks and a month view
-    that fits any height.{' '}
+  <Banner storageKey="rlc-v3.2-release">
+    Version 3.2 is out: drag and drop and resizing of events, like in Google Calendar.{' '}
     <a
-      href="https://github.com/jovanjenjic/react-lightweight-calendar/blob/master/CHANGELOG.md#310"
+      href="https://github.com/jovanjenjic/react-lightweight-calendar/blob/master/CHANGELOG.md#320"
       style={{ textDecoration: 'underline' }}
     >
       What's new →

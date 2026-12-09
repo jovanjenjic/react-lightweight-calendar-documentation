@@ -1,6 +1,6 @@
 ---
 title: Introduction
-description: React Lightweight Calendar is a customizable React calendar component with seven views and a Google Calendar style layout for events, bookings and schedules.
+description: React Lightweight Calendar is a customizable React calendar component with seven views, drag and drop and a Google Calendar style layout for events, bookings and schedules.
 ---
 
 import { Cards } from 'nextra/components';
@@ -10,8 +10,9 @@ import Playground from '../components/demos/Playground';
 
 A lightweight, customizable calendar for React. Give it an array of objects with dates
 and it lays them out the way Google Calendar does: a month grid, week and day
-timelines, a horizontal day timeline and hour-by-hour views. It works for events,
-bookings, reservations, rentals, orders or anything else that has a date.
+timelines, a horizontal day timeline and hour-by-hour views. Drag items to another day
+or time, or resize them, like in Google Calendar. It works for events, bookings,
+reservations, rentals, orders or anything else that has a date.
 
 <Playground />
 
@@ -34,6 +35,9 @@ bookings, reservations, rentals, orders or anything else that has a date.
   and fonts. See [Styling & theming](/styling).
 - **Responsive**: adapts to the width it gets, not the window, down to phones.
 - **No side effects on your page**: no global CSS, no outer margin or padding.
+- **Drag and drop** in every view, like Google Calendar: see where an item lands before
+  you drop it, with mouse or touch. Resize timed items by their bottom edge. See
+  [Drag & drop](/drag-and-drop).
 - **Tooltips** with the full text of items that are cut off.
 - **Accessible**: items and controls work with the keyboard and have labels.
 - **TypeScript**: types, enums, defaults and helpers are exported, and `Calendar<T>`

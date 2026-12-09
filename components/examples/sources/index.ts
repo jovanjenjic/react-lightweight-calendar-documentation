@@ -9,6 +9,7 @@ import ColorDots from './ColorDots';
 import CreateAndEdit from './CreateAndEdit';
 import CustomRendering from './CustomRendering';
 import CustomToolbar from './CustomToolbar';
+import DragAndDrop from './DragAndDrop';
 import DrillDown from './DrillDown';
 import LoadVisibleRange from './LoadVisibleRange';
 import Localization from './Localization';
@@ -30,6 +31,7 @@ export const EXAMPLES = {
   CreateAndEdit,
   CustomRendering,
   CustomToolbar,
+  DragAndDrop,
   DrillDown,
   LoadVisibleRange,
   Localization,

@@ -1,6 +1,6 @@
 ---
 title: Interactions & callbacks
-description: Every react-lightweight-calendar callback and what it receives, from item, cell and day clicks to CellInfo, DateInfo, "+N more" and navigation.
+description: Every react-lightweight-calendar callback and what it receives, from item, cell and day clicks to CellInfo, DateInfo, "+N more", drag and drop and navigation.
 ---
 
 import { Callout } from 'nextra/components';
@@ -27,6 +27,8 @@ in full.
 | `onHourClick` | An hour label | `(hour, event)` or `(dateInfo, event)`, see below | Hour views |
 | `onColorDotClick` | A color dot or a legend entry | `(dot, event)`, the [color dot](/color-dots) | All |
 | `onMoreClick` | "+N more" | `(date, items, event)` | `MONTH` |
+| `onItemDrop` | An item is dragged to a new day or time | `(info)`, see [Drag & drop](/drag-and-drop) | All |
+| `onItemResize` | The end of an item is dragged to a new time | `(info)`, see [Resizing](/drag-and-drop#resizing) | Timelines |
 | `onViewChange` | A button of the view switcher | `(view)`, the view name | All |
 | `setCurrentDate` | "Today", previous or next | `('yyyy-MM-dd')` | All |
 

@@ -6,6 +6,7 @@ export default {
   views: 'Views',
   data: 'Data & positioning',
   interactions: 'Interactions & callbacks',
+  'drag-and-drop': 'Drag & drop',
   'custom-rendering': 'Custom rendering',
   localization: 'Localization & formats',
   'cell-display-mode': 'Collapsing cells',

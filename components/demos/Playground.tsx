@@ -1,17 +1,24 @@
 'use client';
 
 import { useState } from 'react';
+import type { ItemDropInfo } from 'react-lightweight-calendar';
 import Calendar from './Calendar';
+import type { CalendarEvent } from './sampleData';
 import { DemoFrame, SelectField, Segmented, Toggle, VIEWS, useDemoState, type View } from './ui';
 
-/** Interactive overview: switch views and the main options. */
+/** Interactive overview: switch views and the main options, drag and resize events. */
 export default function Playground({ initialView = 'WEEK_TIME' }: { initialView?: View }) {
-  const { events, currentDate, setCurrentDate } = useDemoState();
+  const { events, setEvents, currentDate, setCurrentDate } = useDemoState();
   const [view, setView] = useState<View>(initialView);
   const [weekStartsOn, setWeekStartsOn] = useState(1);
   const [field, setField] = useState('startTime-endTime');
   const [disableHoverEffect, setDisableHoverEffect] = useState(false);
   const [clicked, setClicked] = useState<string | null>(null);
+  // Dragged and resized events: the changed copy goes in place of the event.
+  const update = ({ item, updatedItem }: ItemDropInfo) =>
+    setEvents((list) =>
+      list.map((event) => (event === item ? (updatedItem as CalendarEvent) : event)),
+    );
 
   return (
     <DemoFrame
@@ -53,7 +60,8 @@ export default function Playground({ initialView = 'WEEK_TIME' }: { initialView?
           </>
         ) : (
           <span className="rlc-demo__muted">
-            Click an item. Scroll the calendar for more hours and for the navigation.
+            Click an item, drag it to another time, or drag its bottom edge to resize it.
+            Scroll the calendar for more hours and for the navigation.
           </span>
         )
       }
@@ -67,6 +75,8 @@ export default function Playground({ initialView = 'WEEK_TIME' }: { initialView?
         weekStartsOn={weekStartsOn}
         disableHoverEffect={disableHoverEffect}
         onItemClick={(item) => setClicked(item.title)}
+        onItemDrop={update}
+        onItemResize={update}
       />
     </DemoFrame>
   );

@@ -1,6 +1,6 @@
 ---
 title: Examples & playground
-description: Live react-lightweight-calendar examples with source code. A playground, all seven views, event editing, callbacks, themes, languages and a booking calendar.
+description: Live react-lightweight-calendar examples with source code. A playground, all seven views, event editing, drag and drop, callbacks, themes, languages and a booking calendar.
 ---
 
 import { Callout } from 'nextra/components';
@@ -65,6 +65,15 @@ Click an empty slot to add an event and an event to edit it. `onCellClick` recei
 and `Calendar<Event>` types the items in every callback.
 
 <Example name="CreateAndEdit" height={610} />
+
+### Drag and drop
+
+Drag an event to another day or time, in the month or on the timeline, and see where it
+lands before you drop it, or drag its bottom edge to resize it. `onItemDrop` and
+`onItemResize` give you the changed copy of the event, and `isItemDraggable` keeps the
+team offsite in place. See [Drag & drop](/drag-and-drop).
+
+<Example name="DragAndDrop" height={640} />
 
 ### Open a day from the month
 

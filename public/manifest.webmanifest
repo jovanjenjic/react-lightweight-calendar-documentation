@@ -1,7 +1,7 @@
 {
   "name": "React Lightweight Calendar",
   "short_name": "RL Calendar",
-  "description": "A lightweight, customizable React calendar component with month, week, day and timeline views for events, bookings and schedules.",
+  "description": "A lightweight, customizable React calendar component with drag and drop, and month, week, day and timeline views for events, bookings and schedules.",
   "start_url": "/",
   "icons": [{ "src": "/favicon.png", "sizes": "64x64", "type": "image/png" }]
 }

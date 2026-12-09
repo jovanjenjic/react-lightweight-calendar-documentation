@@ -88,6 +88,7 @@ const onCellClick: CalendarProps<Event>['onCellClick'] = (cell, event) => {
 | `CalendarLabels`, `ResolvedLabels` | The `labels` prop, and the same with every text filled in. |
 | `CellDisplayMode`, `CellDisplayModeConfig`, `CellDisplayState` | `cellDisplayMode`, one view's entry, and its `state` as a string. |
 | `ItemRenderInfo`, `HeaderItemExtras` | The `info` argument of the item renderers. |
+| `ItemDropInfo<T>` | The `info` argument of `onItemDrop` and `onItemResize`; see [Drag & drop](/drag-and-drop#the-info-argument). |
 | `NavigationRenderProps`, `DayHeaderRenderProps`, `DayNumberRenderProps`, `WeekdayRenderProps`, `HourLabelRenderProps`, `MoreLinkRenderProps<T>`, `CellContentRenderProps<T>` | The arguments of the other render props. |
 
 The helpers export their own types too, such as `ViewRange`, `NormalizedItem`,

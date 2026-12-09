@@ -62,6 +62,8 @@ See [Localization & formats](/localization).
 | `cellDisplayMode` | `CellDisplayMode` | all expanded | Cells that show only their last item, per view. See [Collapsing cells](/cell-display-mode). |
 | `disableHoverEffect` | `boolean` | `false` | Turns off the hover highlight; `isHovered` is then always `false`. |
 | `disableTooltip` | `boolean` | `false` | Turns off the tooltip with the full text of items whose text is cut off. See [`renderTooltip`](/custom-rendering#rendertooltip). |
+| `isItemDraggable` | `(item) => boolean` | all items | The items that can be dragged when `onItemDrop` is set. See [Drag & drop](/drag-and-drop). |
+| `isItemResizable` | `(item) => boolean` | all timed items with an end | The items that can be resized when `onItemResize` is set. See [Resizing](/drag-and-drop#resizing). |
 
 ## Render props
 
@@ -97,6 +99,8 @@ Every render prop returns any React node. See [Custom rendering](/custom-renderi
 | `onHourClick` | `(hour, event)` or `(dateInfo, event)` | An hour label: the hour in week views, a `DateInfo` in day views |
 | `onColorDotClick` | `(dot, event)` | A color dot or a legend entry |
 | `onMoreClick` | `(date, items, event)` | "+N more"; without it, a list of the day opens |
+| `onItemDrop` | `(info)` | An item dropped on a new day or time; turns drag and drop on. See [Drag & drop](/drag-and-drop) |
+| `onItemResize` | `(info)` | The end of an item dragged to a new time; turns resizing on. See [Resizing](/drag-and-drop#resizing) |
 
 `cell` is a [`CellInfo`](/interactions#the-cellinfo-object) with the cell's dates and
 `items`. See [Interactions & callbacks](/interactions) for what each callback

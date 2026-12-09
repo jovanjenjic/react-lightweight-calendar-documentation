@@ -109,6 +109,11 @@ Set `dayMaxItems` to a larger number, or to `'auto'` to fit the cell height.
 Use `renderItemText` for the content, or `renderItem` for the whole item. See
 [Custom rendering](/custom-rendering).
 
+### …let users drag and resize events?
+
+Pass `onItemDrop` to move events and `onItemResize` to change when they end, and put
+`info.updatedItem` in your data. See [Drag & drop](/drag-and-drop).
+
 ### …create an event when a cell is clicked?
 
 Use `onCellClick` and its `timeDate`. See [the example](/examples#create-and-edit-events).
