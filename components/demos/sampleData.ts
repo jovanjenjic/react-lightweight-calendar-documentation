@@ -15,6 +15,12 @@ export const toDateKey = (date: Date): string => {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 };
 
+/** Turns the local `timeDate` of a clicked cell into a Date, at `defaultHour` for a day. */
+export const fromTimeDate = (timeDate: string, defaultHour: number) =>
+  timeDate.length > 10
+    ? new Date(timeDate.replace(' ', 'T'))
+    : new Date(`${timeDate}T${String(defaultHour).padStart(2, '0')}:00:00`);
+
 const at = (day: Date, hours: number, minutes = 0) =>
   setMinutes(setHours(day, hours), minutes).toISOString();
 

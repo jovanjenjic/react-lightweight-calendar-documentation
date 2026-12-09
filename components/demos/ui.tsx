@@ -94,14 +94,16 @@ export function SelectField<T extends string | number>({
   value,
   options,
   onChange,
+  className,
 }: {
   label: string;
   value: T;
   options: { value: T; label: string }[];
   onChange: (value: T) => void;
+  className?: string;
 }) {
   return (
-    <label className="rlc-demo__field">
+    <label className={`rlc-demo__field ${className ?? ''}`}>
       <span className="rlc-demo__label">{label}</span>
       <select
         className="rlc-demo__select"

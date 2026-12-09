@@ -3,13 +3,8 @@
 import { addHours } from 'date-fns';
 import { useState } from 'react';
 import Calendar from './Calendar';
+import { fromTimeDate } from './sampleData';
 import { DemoFrame, Segmented, useDemoState, type View } from './ui';
-
-/** Turns the local `timeDate` of a clicked cell into a Date. */
-const fromTimeDate = (timeDate: string, defaultHour: number) =>
-  timeDate.length > 10
-    ? new Date(timeDate.replace(' ', 'T'))
-    : new Date(`${timeDate}T${String(defaultHour).padStart(2, '0')}:00:00`);
 
 /** Click an empty cell to add an event, click an event to remove it. */
 export default function CreateEventsDemo() {
